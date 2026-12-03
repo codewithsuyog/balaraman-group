@@ -48,7 +48,8 @@ export const team = {
     { name: "Dr. Athira C S", info: "Ph.D.: CSIR NIIST, Kerala (2025), MSc: University of Kerala, Kerala (2019)", email: "athiracs@labs.iisertirupati.ac.in", image: "/images/team/present/postdocs/Athira.webp" },
     { name: "Dr. Anjali Krishna P K", info: "Ph.D.: CSIR-NIIST, Thiruvananthapuram, Kerala (2024), MSc: NIT Tiruchirappalli, Tamilnadu (2017)", email: "anjalikrishna@labs.iisertirupati.ac.in", image: "/images/team/present/postdocs/anjali.webp" },
     { name: "Dr. Bapurao Rupanawar", info: "Ph.D. NCL-Pune, Feb 2022, Post Doc -OIST-Japan July 2022-Aug 2025, State- Maharashtra", email: "bapuraorupanawar@labs.iisertirupati.ac.in", image: "/images/team/present/postdocs/bapurao.webp" },
-    { name: "Dr. Bikash Ranjan Isaac", info: "Ph.D. IISER Tirupati 2026, M.Sc. Berhampur University 2018", email: "bikashisaac@students.iisertirupati.ac.in", image: "/images/team/present/postdocs/Bikash.webp" }
+    { name: "Dr. Bikash Ranjan Isaac", info: "Ph.D. IISER Tirupati 2026, M.Sc. Berhampur University 2018", email: "bikashisaac@students.iisertirupati.ac.in", image: "/images/team/present/postdocs/Bikash.webp" },
+    { name: "Dr. P. Anandaraj", info: "National Postdoctoral Fellow (NPDF), Ph.D.: Bharathidasan University - Tamil Nadu (2024), M.Sc.: National College - Tiruchirappalli (2018)", email: "anandaraj@labs.iisertirupati.ac.in", image: "/images/team/present/postdocs/anandaraj.webp" }
   ],
   masters: [
     { name: "Suyog Andhare", info: "MS, IISER Tirupati (2026)", email: "suyog_20221147@students.iisertirupati.ac.in", image: "/images/team/present/masters/suyog-2026.webp" },
