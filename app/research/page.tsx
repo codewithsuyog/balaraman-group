@@ -134,6 +134,9 @@ export default function ResearchPage() {
                   {t.papers.filter((id) => !t.selected.includes(id)).map((id) => <Citation key={id} id={id} />)}
                 </ol>
               </details>
+              <Link href={`/publications#theme-${t.id}`} className="mt-1 inline-flex items-center gap-1.5 py-2 text-sm text-accent hover:underline underline-offset-4">
+                See these {t.papers.length} papers with schemes <ArrowRight size={14} aria-hidden="true" />
+              </Link>
             </div>
           </div>
         </section>

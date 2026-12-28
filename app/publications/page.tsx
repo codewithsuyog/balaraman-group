@@ -3,6 +3,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Search } from 'lucide-react';
 import { publications } from '../publications_master';
+import { researchThemes } from '../research-themes';
 import ChemText from '../../components/ChemText';
 import { PatentList, patentRows } from '@/components/PatentList';
 import { PageHeader, chipClass, pageMain } from '@/components/ui';
@@ -75,18 +76,31 @@ function PublicationRow({ pub }: { pub: Pub }) {
 
 export default function PublicationsPage() {
   const [stage, setStage] = useState<'independent' | 'early' | 'patents'>('independent');
+  const [themeId, setThemeId] = useState(''); // '' = all themes; themes only cover the independent career
   const [query, setQuery] = useState('');
+  const theme = stage === 'independent' ? researchThemes.find((t) => t.id === themeId) : undefined;
 
-  // Patents live here too: /publications#patents (old /patents links redirect to it)
+  // Views with their own address: /publications#patents (old /patents links redirect to it) and
+  // /publications#theme-<id> (linked from each theme on the Research page)
   useEffect(() => {
-    const fromHash = () => { if (window.location.hash === '#patents') setStage('patents'); };
+    const fromHash = () => {
+      const hash = window.location.hash.slice(1);
+      if (hash === 'patents') setStage('patents');
+      const t = researchThemes.find(({ id }) => hash === `theme-${id}`);
+      if (t) { setStage('independent'); setThemeId(t.id); }
+    };
     fromHash();
     window.addEventListener('hashchange', fromHash);
     return () => window.removeEventListener('hashchange', fromHash);
   }, []);
   const pickStage = (key: typeof stage) => {
     setStage(key);
+    setThemeId('');
     history.replaceState(null, '', key === 'patents' ? '#patents' : window.location.pathname);
+  };
+  const pickTheme = (id: string) => {
+    setThemeId(id);
+    history.replaceState(null, '', id ? `#theme-${id}` : window.location.pathname);
   };
 
   const patentsShown = useMemo(() => {
@@ -99,9 +113,10 @@ export default function PublicationsPage() {
     return publications.filter(
       (p) =>
         (stage === 'early' ? p.id < 28 : p.id >= 28) &&
+        (!theme || theme.papers.includes(p.id)) &&
         (!q || `${p.title} ${p.authors} ${p.journal} ${p.year}`.toLowerCase().includes(q))
     );
-  }, [stage, query]);
+  }, [stage, theme, query]);
 
   const byYear = useMemo(() => {
     const groups = new Map<string, Pub[]>();
@@ -144,11 +159,29 @@ export default function PublicationsPage() {
           </div>
         </div>
 
-        <p className="text-sm text-muted mb-4" aria-live="polite">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+        <p className="text-sm text-muted" aria-live="polite">
           {stage === 'patents'
             ? `${patentsShown.length} ${patentsShown.length === 1 ? 'patent' : 'patents'}`
             : `${filtered.length} ${filtered.length === 1 ? 'paper' : 'papers'}`}
         </p>
+        {stage === 'independent' && (
+          <div className="flex items-center gap-2 w-full md:w-auto">
+            <label htmlFor="pub-theme" className="text-sm text-muted shrink-0">Theme</label>
+            <select
+              id="pub-theme"
+              value={themeId}
+              onChange={(e) => pickTheme(e.target.value)}
+              className="h-10 px-3 min-w-0 flex-1 md:w-80 rounded-lg bg-surface border border-line text-sm text-foreground"
+            >
+              <option value="">All papers</option>
+              {researchThemes.map((t) => (
+                <option key={t.id} value={t.id}>{t.title} ({t.papers.length})</option>
+              ))}
+            </select>
+          </div>
+        )}
+        </div>
 
         {stage === 'patents' ? (
           patentsShown.length === 0
@@ -163,6 +196,11 @@ export default function PublicationsPage() {
               <a
                 key={year}
                 href={`#y-${year}`}
+                onClick={(e) => {
+                  if (!theme) return;
+                  e.preventDefault(); // keep #theme-… in the address, so a refresh or shared link keeps the theme
+                  document.getElementById(`y-${year}`)?.scrollIntoView();
+                }}
                 className={`h-8 px-2.5 font-mono text-xs tabular-nums ${chipClass()}`}
               >
                 {year}
@@ -172,9 +210,9 @@ export default function PublicationsPage() {
         )}
 
         {byYear.length === 0 ? (
-          <p className="text-secondary py-10">No papers match &ldquo;{query}&rdquo;.</p>
+          <p className="text-secondary py-10">No papers match &ldquo;{query}&rdquo;{theme && <> in {theme.title}</>}.</p>
         ) : (
-          <div key={stage} className="swap-in space-y-10">
+          <div key={`${stage}-${themeId}`} className="swap-in space-y-10">
             {byYear.map(([year, pubs]) => (
               <section key={year} id={`y-${year}`} aria-labelledby={`y-${year}-title`}>
                 <h2 id={`y-${year}-title`} className="text-3xl text-foreground mb-1">
