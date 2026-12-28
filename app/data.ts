@@ -1,6 +1,7 @@
 import type { NewsImage } from '@/components/NewsImages';
 export const news: { id: number; date: string; type: string; title: string; detail: string; link: string; images?: NewsImage[] }[] = [
   { id: 6, date: "November 2026", type: "Milestone", title: "Dr. Balaraman's work crosses 10,000 citations", detail: "Dr. Ekambaram Balaraman's research has now been cited more than 10,000 times, according to Google Scholar.", link: "", images: [{ src: "/images/news/10000-citations.webp", alt: "Poster: E. Balaraman Research Group crosses 10,000 citations on Google Scholar"}] },
+  { id: 7, date: "October 2026", type: "Joining", title: "Dr. P. Anandaraj joins as National Postdoctoral Fellow", detail: "Dr. P. Anandaraj (Ph.D. Bharathidasan University, Tamil Nadu) has joined the lab as a National Postdoctoral Fellow (NPDF).", link: "", images: [{ src: "/images/team/present/postdocs/anandaraj.webp", alt: "Dr. P. Anandaraj" }] },
   { id: 1, date: "May 2026", type: "Award", title: "Dr. Balaraman selected for INSA Associate Fellowship (IAF) – 2026", detail: "Dr. Ekambaram Balaraman, Associate Professor and Chair, Department of Chemistry, IISER Tirupati, has been selected as a recipient of the INSA Associate Fellowship (IAF) – 2026 by the Indian National Science Academy.", link: "", images: [{ src: "/images/news/insa-award.webp", alt: "Dr. Ekambaram Balaraman" }] },
   { id: 4, date: "August 2025", type: "Joining", title: "Dr. Bapurao Rupanawar joins as Post-doctoral Fellow", detail: "Dr. Bapurao Rupanawar (Ph.D. NCL-Pune, Post Doc OIST-Japan) has joined the lab as a Post-doctoral Fellow.", link: "", images: [{ src: "/images/team/present/postdocs/bapurao.webp", alt: "Dr. Bapurao Rupanawar" }] },
   { id: 5, date: "July 2025", type: "Joining", title: "Dr. Athira C S and Dr. Anjali Krishna P K join as Postdocs", detail: "Two new post-doctoral fellows have joined from CSIR-NIIST, Kerala.", link: "", images: [{ src: "/images/team/present/postdocs/Athira.webp", alt: "Dr. Athira C S" }, { src: "/images/team/present/postdocs/anjali.webp", alt: "Dr. Anjali Krishna P K" }] },
@@ -226,11 +227,12 @@ export const piStats = {
   grantedUSPatents: patents.grantedUS
     .filter((p) => !p.number.includes('App.'))
     .reduce((n, p) => n + p.number.split(';').length, 0),
-  phdCompleted: 11,
-  phdPursuing: 9,
-  postdocs: 14,
-  mscStudents: 22,
-  projectFellows: 7,
+  // Counted from the team lists above, so they always match the People and Alumni pages
+  phdCompleted: team.alumniPhd.length,
+  phdPursuing: team.currentPhd.length,
+  currentPostdocs: team.postdocs.length,
+  mscAlumni: team.alumniMsc.length,
+  formerProjectFellows: team.alumniProjectFellows.length,
   googleScholar: 'https://scholar.google.com/citations?user=8slXPm4AAAAJ&hl=en',
   orcid: '0000-0001-9248-2809',
   scopusId: '6504655693',

@@ -172,8 +172,7 @@ export default function RootLayout({
                     "Catalysis", "Sustainable Chemistry", "C1 Chemistry",
                     "Transition-metal organometallic systems", "Green Chemistry",
                     "Hydrogen Generation", "CO2 Conversion"
-                  ],
-                  "numberOfEmployees": { "@type": "QuantitativeValue", "value": 20 }
+                  ]
                 },
                 {
                   "@type": "EducationalOrganization",

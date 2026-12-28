@@ -10,7 +10,6 @@ import { researchThemes } from '../research-themes';
 
 const byId = (id: number) => publications.find((p) => p.id === id);
 const doiUrl = (doi: string) => (doi.startsWith('http') ? doi : `https://doi.org/${doi}`);
-const decode = (s: string) => s.replace(/&amp;/g, '&');
 
 // Journal abbreviations for the compact citations; unknown names are shown as stored
 const JOURNAL_ABBR: Record<string, string> = {
@@ -44,7 +43,7 @@ const JOURNAL_ABBR: Record<string, string> = {
   'Topics in Organometallic Chemistry': 'Top. Organomet. Chem.',
   'Proceedings of the National Academy of Sciences, India Section A: Physical Sciences': 'Proc. Natl. Acad. Sci., India, Sect. A',
 };
-const journalOf = (j: string) => JOURNAL_ABBR[decode(j)] ?? decode(j);
+const journalOf = (j: string) => JOURNAL_ABBR[j] ?? j;
 
 // One compact journal-style citation, linked to the DOI when there is one
 function Citation({ id }: { id: number }) {

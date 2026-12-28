@@ -1,7 +1,6 @@
 // Research themes for /research, grouped by chemistry. Every independent-career paper that fits a theme
 // is listed once (IDs from publications_master.ts). Paragraphs only claim what these papers' titles show.
 // Left out on purpose: Tau/Alzheimer's (64, 66, 67), drug syntheses (101, 119), and 30, 70, 87 (fit no theme).
-// [48] duplicates [47], so only 47 is listed.
 import type { ThemeArtName } from '@/components/ThemeArt';
 
 export type Tile = { sym: string; num?: number };
@@ -29,7 +28,7 @@ export const researchThemes: ResearchTheme[] = [
     art: 'coupling',
     tiles: [Mn, Fe, Co, Ni],
     selected: [118, 107, 69, 55],
-    papers: [118, 112, 111, 107, 105, 99, 97, 91, 90, 86, 84, 82, 80, 71, 69, 68, 62, 61, 55, 54, 51, 39, 34],
+    papers: [118, 112, 111, 107, 105, 99, 97, 91, 90, 86, 84, 82, 80, 71, 69, 68, 62, 61, 55, 54, 51, 48, 39, 34],
   },
   {
     id: 'borrowing-hydrogen',
@@ -79,6 +78,6 @@ export const researchThemes: ResearchTheme[] = [
     art: 'unlock',
     tiles: [Co, Ni, Pd, Rh],
     selected: [31, 35, 109, 42],
-    papers: [109, 88, 56, 42, 38, 36, 35, 33, 31, 28],
+    papers: [109, 88, 56, 42, 38, 36, 35, 33, 32, 31, 28],
   },
 ];
