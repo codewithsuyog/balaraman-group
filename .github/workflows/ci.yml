@@ -1,0 +1,26 @@
+# Runs on every pull request: data check, lint, types and build.
+# A red cross on the pull request means something would break, so don't merge it yet.
+name: Check site
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Paper, theme and photo data
+        run: npm run check
+      - name: Lint
+        run: npm run lint
+      - name: Build
+        run: npm run build   # includes the type check
