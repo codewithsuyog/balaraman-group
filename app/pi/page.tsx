@@ -99,7 +99,7 @@ export default function PIPage() {
             </div>
           </dl>
           <p className="font-mono text-xs text-muted mb-12 tabular-nums">
-            {piStats.phdCompleted} Ph.D. completed · {piStats.phdPursuing} Ph.D. pursuing · {piStats.postdocs} postdocs · {piStats.mscStudents} MSc students · {piStats.projectFellows} project fellows
+            {piStats.phdCompleted} Ph.D. completed · {piStats.phdPursuing} Ph.D. pursuing · {piStats.currentPostdocs} current postdocs · {piStats.mscAlumni} M.Sc. thesis alumni · {piStats.formerProjectFellows} former project fellows
           </p>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-x-12 gap-y-12 mb-14">
