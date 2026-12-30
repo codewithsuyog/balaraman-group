@@ -1,8 +1,9 @@
 import { pageMetadata } from '@/lib/page-metadata';
+import { pi } from '../data';
 
 export const metadata = pageMetadata({
   title: "Dr. Ekambaram Balaraman — Principal Investigator | Raman's Research Lab",
-  description: 'Dr. Ekambaram Balaraman, Associate Professor and Chair, Department of Chemistry, IISER Tirupati: biography, education and career, honours and research metrics.',
+  description: `Dr. Ekambaram Balaraman, ${pi.jobTitle.replace('&', 'and')}, ${pi.department}, IISER Tirupati: biography, education and career, honours and research metrics.`,
   path: '/pi',
 });
 

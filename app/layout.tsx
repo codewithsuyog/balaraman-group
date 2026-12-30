@@ -7,7 +7,7 @@ import SiteNav from "@/components/SiteNav";
 import SiteFooter from "@/components/SiteFooter";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import "./globals.css";
-import { piStats } from "./data";
+import { pi, piStats } from "./data";
 
 const statsLine = `${piStats.publications}+ publications, ${(Math.floor(piStats.citations / 100) * 100).toLocaleString("en-US")}+ citations.`;
 
@@ -37,7 +37,7 @@ export const viewport = {
 export const metadata: Metadata = {
   metadataBase: new URL('https://www.ebalaraman.com'),
   title: "Dr. Ekambaram Balaraman | Raman's Research Lab — IISER Tirupati",
-  description: "Official website of Dr. Ekambaram Balaraman (E. Balaraman), Associate Professor & Chair, Department of Chemistry, IISER Tirupati. Leading research in organometallics, catalysis, sustainable chemistry, and C1 chemistry.",
+  description: `Official website of Dr. Ekambaram Balaraman (E. Balaraman), ${pi.jobTitle}, ${pi.department}, IISER Tirupati. Leading research in organometallics, catalysis, sustainable chemistry, and C1 chemistry.`,
   keywords: [
     "Dr. Ekambaram Balaraman", "Ekambaram Balaraman", "E. Balaraman",
     "E Balaraman", "Balaraman", "Dr. Balaraman",
@@ -63,7 +63,7 @@ export const metadata: Metadata = {
         url: 'https://www.ebalaraman.com/pi-photo.webp',
         width: 1024,
         height: 619,
-        alt: 'Dr. Ekambaram Balaraman - Associate Professor & Chair, IISER Tirupati',
+        alt: `Dr. Ekambaram Balaraman - ${pi.jobTitle}, IISER Tirupati`,
       },
     ],
     locale: 'en_US',
@@ -119,9 +119,9 @@ export default function RootLayout({
                     "url": "https://www.ebalaraman.com/pi-photo.webp",
                     "width": 1024,
                     "height": 619,
-                    "caption": "Dr. Ekambaram Balaraman - Associate Professor & Chair, IISER Tirupati"
+                    "caption": `Dr. Ekambaram Balaraman - ${pi.jobTitle}, IISER Tirupati`
                   },
-                  "jobTitle": "Associate Professor & Chair, Department of Chemistry",
+                  "jobTitle": `${pi.jobTitle}, ${pi.department}`,
                   "honorificPrefix": "Dr.",
                   "worksFor": { "@id": "https://www.ebalaraman.com/#iiser" },
                   "affiliation": { "@id": "https://www.ebalaraman.com/#iiser" },

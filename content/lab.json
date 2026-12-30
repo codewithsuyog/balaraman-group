@@ -1,0 +1,49 @@
+{
+  "joinIntro": "We welcome motivated students and postdocs who want to build new catalysts and use them for cleaner synthesis. Here is how to join.",
+  "openings": [],
+  "waysToJoin": [
+    {
+      "title": "Ph.D.",
+      "text": "Apply through IISER Tirupati's regular Ph.D. admissions, usually with a national fellowship such as CSIR-UGC JRF, DST-INSPIRE or PMRF.",
+      "links": [
+        {
+          "label": "IISER Tirupati",
+          "url": "https://www.iisertirupati.ac.in"
+        },
+        {
+          "label": "CSIR HRDG fellowships",
+          "url": "https://csirhrdg.res.in/"
+        },
+        {
+          "label": "DST-INSPIRE",
+          "url": "https://online-inspire.gov.in/"
+        }
+      ]
+    },
+    {
+      "title": "Postdoc",
+      "text": "Apply with a fellowship such as the ANRF National Post-Doctoral Fellowship (NPDF) or an institute postdoctoral fellowship. Email first to discuss a project.",
+      "links": [
+        {
+          "label": "ANRF online",
+          "url": "https://anrfonline.in/"
+        }
+      ]
+    },
+    {
+      "title": "Master's thesis (IISER Tirupati)",
+      "text": "BS-MS and M.Sc. students at IISER Tirupati can do their thesis project in the lab. Talk to Dr. Balaraman before the thesis allotment."
+    },
+    {
+      "title": "Summer and project students",
+      "text": "Students from other institutes can join for a summer or semester project. Email Dr. Balaraman to ask."
+    }
+  ],
+  "howToApply": [
+    "Your CV, with any lab or research experience",
+    "A short note (half a page) on what you would like to work on and why this lab",
+    "Which route above you are applying through, and your fellowship if you have one"
+  ],
+  "instruments": [],
+  "funding": []
+}

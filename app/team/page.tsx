@@ -3,47 +3,13 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { Mail, Users, GraduationCap, Briefcase, ArrowRight } from 'lucide-react';
-import { team } from '../data';
+import { team, type Person } from '../data';
 import { PageHeader, SectionHeading, cardHover, pageMain } from '@/components/ui';
 
 
-const EXTENSIONS = ['.webp', '.jpg', '.png', '.jpeg'];
 
-const hasExtension = (path: string) => /\.\w{2,5}$/.test(path);
-
-interface TeamMember {
-  name?: string;
-  topic?: string; // one-line research topic, shown under the name when set
-  image?: string;
-  info?: string;
-  email?: string;
-  duration?: string;
-  present?: string;
-  thesis?: string;
-  institution?: string;
-  year?: string | number;
-  batch?: string;
-}
-
-const MemberCard = ({ member, role }: { member: TeamMember, role: string }) => {
-  const [extIdx, setExtIdx] = useState(0);
+const MemberCard = ({ member, role }: { member: Person, role: string }) => {
   const [imgFailed, setImgFailed] = useState(false);
-
-  const imagePath = member.image || '';
-  const needsExtProbe = imagePath && !hasExtension(imagePath);
-  const currentSrc = !imagePath
-    ? ''
-    : needsExtProbe
-      ? `${imagePath}${EXTENSIONS[extIdx]}`
-      : imagePath;
-
-  const handleError = () => {
-    if (needsExtProbe && extIdx < EXTENSIONS.length - 1) {
-      setExtIdx(extIdx + 1);
-    } else {
-      setImgFailed(true);
-    }
-  };
 
   const roleTitle = role === 'Ph.D.' ? 'Ph.D. Scholar' : role === 'Postdoc' ? 'Postdoctoral Fellow' : role === 'Masters' ? "Master's Student" : role;
   const altText = member.name ? `${roleTitle} ${member.name}` : 'Team Member';
@@ -51,13 +17,13 @@ const MemberCard = ({ member, role }: { member: TeamMember, role: string }) => {
   return (
     <div className={`reveal group relative bg-surface border border-line rounded-lg overflow-hidden flex flex-col h-full ${cardHover}`}>
       <div className="aspect-[3/4] relative overflow-hidden bg-surface shrink-0">
-        {!imgFailed && currentSrc ? (
+        {!imgFailed && member.image ? (
           <img 
-            src={currentSrc} 
+            src={member.image}
             alt={altText} 
             loading="lazy" decoding="async"
             className="w-full h-full object-cover transition duration-(--dur-slow) ease-(--ease) group-hover:scale-[1.03]"
-            onError={handleError}
+            onError={() => setImgFailed(true)}
           />
         ) : (
           <div className="w-full h-full flex items-center justify-center opacity-10">

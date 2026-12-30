@@ -3,22 +3,9 @@
 import { PageHeader, cardHover, pageMain } from '@/components/ui';
 import Link from 'next/link';
 import { ArrowLeft, GraduationCap, Briefcase, BookOpen, Beaker } from 'lucide-react';
-import { team as teamData } from '../data';
+import { team, type Person as TeamMember } from '../data';
 
-interface TeamMember {
-  name: string;
-  duration?: string;
-  year?: string | number;
-  thesis?: string;
-  title?: string;
-  present?: string;
-  image?: string;
-  institution?: string;
-  info?: string;
-  batch?: string;
-}
 
-const team = teamData as Record<string, TeamMember[]>;
 
 // Photo on the left, details on the right; a plain initial when there is no photo
 function AlumnusCard({ alumnus, children }: { alumnus: TeamMember; children: React.ReactNode }) {
@@ -62,9 +49,9 @@ export default function AlumniPage() {
               <ul className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {team.alumniPhd.map((alumnus) => (
                   <AlumnusCard key={alumnus.name} alumnus={alumnus}>
-                    <p className="font-mono text-xs text-accent tabular-nums">{alumnus.duration || alumnus.year}</p>
+                    <p className="font-mono text-xs text-accent tabular-nums">{alumnus.duration}</p>
                     {alumnus.present && <p className="text-sm text-foreground mt-1">{alumnus.present}</p>}
-                    {(alumnus.thesis || alumnus.title) && <p className="text-sm text-secondary leading-relaxed mt-2">{alumnus.thesis || alumnus.title}</p>}
+                    {alumnus.thesis && <p className="text-sm text-secondary leading-relaxed mt-2">{alumnus.thesis}</p>}
                   </AlumnusCard>
                 ))}
               </ul>
@@ -102,7 +89,7 @@ export default function AlumniPage() {
                       <h3 className="text-sm font-medium text-foreground">{alumnus.name}</h3>
                       <p className="text-xs text-secondary truncate max-w-[200px]">{alumnus.institution}</p>
                     </div>
-                    <span className="text-xs font-mono text-secondary shrink-0">{alumnus.year}</span>
+                    <span className="text-xs font-mono text-secondary shrink-0">{alumnus.duration}</span>
                   </div>
                 ))}
               </div>

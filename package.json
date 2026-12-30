@@ -3,11 +3,13 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
+    "dev": "npm run check && next dev",
+    "build": "npm run check && next build",
     "start": "next start",
     "lint": "eslint",
-    "check": "node --no-warnings scripts/check-data.mjs"
+    "check": "node scripts/build-content.mjs",
+    "test": "node --test scripts/build-content.test.mjs",
+    "add-paper": "node scripts/add-paper.mjs"
   },
   "allowScripts": {
     "sharp": true,

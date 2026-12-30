@@ -1,0 +1,42 @@
+# The "Add a paper from its DOI" button in the Pages CMS forms. Looks the paper up in Crossref, checks the
+# content, then saves the new paper to the site. A red cross means nothing was added; open the run to see why.
+name: Add paper from DOI
+
+on:
+  workflow_dispatch:
+    inputs:
+      payload:
+        description: Filled in by Pages CMS
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+concurrency: add-paper
+
+jobs:
+  add:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Look up the paper
+        env:
+          DOI: ${{ fromJSON(inputs.payload).inputs.doi }}
+          THEME: ${{ fromJSON(inputs.payload).inputs.theme }}
+        run: node scripts/add-paper.mjs "$DOI" "$THEME"
+      - name: Check the content
+        run: npm run check
+      - name: Save
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add content/papers
+          git commit -m "Add paper from DOI"
+          git pull --rebase
+          git push

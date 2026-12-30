@@ -1,40 +1,7 @@
 import Link from 'next/link';
 import { Mail, ArrowUpRight } from 'lucide-react';
 import { PageHeader, SectionHeading, pageMain } from '@/components/ui';
-
-// Draft text: replace with details from Dr. Balaraman (openings, requirements, how to apply).
-const routes = [
-  {
-    title: 'Ph.D.',
-    text: "Apply through IISER Tirupati's regular Ph.D. admissions, usually with a national fellowship such as CSIR-UGC JRF, DST-INSPIRE or PMRF.",
-    links: [
-      { label: 'IISER Tirupati', url: 'https://www.iisertirupati.ac.in' },
-      { label: 'CSIR HRDG fellowships', url: 'https://csirhrdg.res.in/' },
-      { label: 'DST-INSPIRE', url: 'https://online-inspire.gov.in/' },
-    ],
-  },
-  {
-    title: 'Postdoc',
-    text: 'Apply with a fellowship such as the ANRF National Post-Doctoral Fellowship (NPDF) or an institute postdoctoral fellowship. Email first to discuss a project.',
-    links: [{ label: 'ANRF online', url: 'https://anrfonline.in/' }],
-  },
-  {
-    title: "Master's thesis (IISER Tirupati)",
-    text: 'BS-MS and M.Sc. students at IISER Tirupati can do their thesis project in the lab. Talk to Dr. Balaraman before the thesis allotment.',
-    links: [],
-  },
-  {
-    title: 'Summer and project students',
-    text: 'Students from other institutes can join for a summer or semester project. Email Dr. Balaraman to ask.',
-    links: [],
-  },
-];
-
-const apply = [
-  'Your CV, with any lab or research experience',
-  'A short note (half a page) on what you would like to work on and why this lab',
-  'Which route above you are applying through, and your fellowship if you have one',
-];
+import { lab, pi } from '../data';
 
 export default function JoinPage() {
   return (
@@ -42,17 +9,17 @@ export default function JoinPage() {
       <div className="max-w-5xl mx-auto">
         <PageHeader
           title="Join the lab"
-          intro="We welcome motivated students and postdocs who want to build new catalysts and use them for cleaner synthesis. Here is how to join."
+          intro={lab.joinIntro}
         />
 
         <section aria-labelledby="routes" className="mb-14">
           <SectionHeading id="routes">Ways to join</SectionHeading>
           <ul className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {routes.map((r) => (
+            {lab.waysToJoin.map((r) => (
               <li key={r.title} className="p-5 md:p-6 rounded-lg bg-surface border border-line">
                 <h3 className="text-lg font-medium text-foreground mb-2">{r.title}</h3>
                 <p className="text-secondary leading-relaxed">{r.text}</p>
-                {r.links.length > 0 && (
+                {r.links && r.links.length > 0 && (
                   <p className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm">
                     {r.links.map((l) => (
                       <a key={l.url} href={l.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-accent hover:underline underline-offset-4">
@@ -68,10 +35,26 @@ export default function JoinPage() {
 
         <section aria-labelledby="openings" className="mb-14">
           <SectionHeading id="openings">Current openings</SectionHeading>
+          {(lab.openings?.length ?? 0) > 0 && (
+            <ul className="mb-6 max-w-3xl divide-y divide-[var(--line)] border-y border-line">
+              {lab.openings!.map((o) => (
+                <li key={o.title} className="py-4">
+                  <h3 className="text-lg font-medium text-foreground">{o.title}</h3>
+                  {o.details && <p className="text-secondary leading-relaxed mt-1">{o.details}</p>}
+                  {o.deadline && <p className="text-sm text-muted mt-1">Apply by {o.deadline}</p>}
+                  {o.link && (
+                    <a href={o.link} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex items-center gap-1 text-sm text-accent hover:underline underline-offset-4" aria-label={`Details: ${o.title}`}>
+                      Details <ArrowUpRight size={13} aria-hidden="true" />
+                    </a>
+                  )}
+                </li>
+              ))}
+            </ul>
+          )}
           <p className="text-secondary leading-relaxed max-w-3xl">
             Openings may be posted on the lab&apos;s{' '}
-            <a href="https://x.com/EbLabgroup" target="_blank" rel="noopener noreferrer" className="text-accent underline underline-offset-4">X</a> or{' '}
-            <a href="https://www.linkedin.com/in/ekambaram-balaraman-4a11293a/" target="_blank" rel="noopener noreferrer" className="text-accent underline underline-offset-4">LinkedIn</a>.
+            <a href={pi.links.x} target="_blank" rel="noopener noreferrer" className="text-accent underline underline-offset-4">X</a> or{' '}
+            <a href={pi.links.linkedin} target="_blank" rel="noopener noreferrer" className="text-accent underline underline-offset-4">LinkedIn</a>.
             You can also email Dr. Balaraman to ask.
           </p>
         </section>
@@ -80,7 +63,7 @@ export default function JoinPage() {
           <SectionHeading id="apply">How to apply</SectionHeading>
           <p className="text-secondary mb-4">Email Dr. Balaraman with:</p>
           <ol className="list-decimal pl-5 space-y-2 text-foreground max-w-3xl marker:text-muted">
-            {apply.map((a) => <li key={a}>{a}</li>)}
+            {lab.howToApply.map((a) => <li key={a}>{a}</li>)}
           </ol>
           <a
             href="mailto:eb.raman@iisertirupati.ac.in?subject=Joining%20the%20lab"

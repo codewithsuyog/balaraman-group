@@ -5,27 +5,24 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowLeft, ArrowRight, X, Maximize2, ChevronLeft, ChevronRight } from 'lucide-react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { galleryItems } from '@/components/ui/framer-thumbnails';
+import { gallery as photos } from '../data';
 import { useDialogFocus } from '@/components/useDialogFocus';
 
-const captionOf = (num: number) => galleryItems.find((g) => g.id === num)?.title ?? `Lab photo ${num}`;
-
-const GalleryCard = ({ num, folder, index, onOpen }: { num: number, folder: string, index: number, onOpen: (index: number) => void }) => {
+const GalleryCard = ({ src, caption, index, onOpen }: { src: string, caption: string, index: number, onOpen: (index: number) => void }) => {
   const [failed, setFailed] = React.useState(false);
-  const src = `/images/${folder}/${num}.webp`;
 
   return (
     <motion.div 
       initial={index < 3 ? false : { opacity: 0, y: 20 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true }}
-      transition={{ delay: (num % 6) * 0.05 }}
+      transition={{ delay: (index % 6) * 0.05 }}
       whileHover={{ scale: 1.03 }}
       className="group relative aspect-[16/10] rounded-lg overflow-hidden border border-line bg-surface cursor-pointer"
       onClick={() => !failed && onOpen(index)}
       role="button"
       tabIndex={0}
-      aria-label={`Open photo: ${captionOf(num)}`}
+      aria-label={`Open photo: ${caption}`}
       onKeyDown={(e) => { if (!failed && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); onOpen(index); } }}
     >
       <div className="w-full h-full relative p-2 bg-surface-alt/40">
@@ -41,7 +38,7 @@ const GalleryCard = ({ num, folder, index, onOpen }: { num: number, folder: stri
       </div>
       
       <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex flex-col justify-end p-8">
-        <p className="text-white text-sm">{captionOf(num)}</p>
+        <p className="text-white text-sm">{caption}</p>
       </div>
 
       <div className="absolute top-6 right-6 w-12 h-12 rounded-full bg-white/10 border border-white/20 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-colors duration-200 scale-50 group-hover:scale-100">
@@ -55,12 +52,6 @@ export default function GalleryPage() {
   const [selectedIndex, setSelectedIndex] = React.useState<number | null>(null);
   const lightboxRef = useDialogFocus<HTMLDivElement>(selectedIndex !== null);
 
-
-  const memoriesCount = 36;
-  const photos = Array.from({ length: memoriesCount }, (_, i) => memoriesCount - i);
-
-  const folder = 'gallery';
-
   // Keyboard navigation for lightbox
   React.useEffect(() => {
     if (selectedIndex === null) return;
@@ -71,7 +62,7 @@ export default function GalleryPage() {
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [selectedIndex, photos.length]);
+  }, [selectedIndex]);
 
 
   return (
@@ -89,9 +80,7 @@ export default function GalleryPage() {
         </div>
 
         <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6">
-          {photos.map((num, idx) => {
-            return <GalleryCard key={num} num={num} folder={folder} index={idx} onOpen={setSelectedIndex} />;
-          })}
+          {photos.map((p, i) => <GalleryCard key={p.src} src={p.src} caption={p.caption} index={i} onOpen={setSelectedIndex} />)}
         </div>
       </div>
 
@@ -102,7 +91,7 @@ export default function GalleryPage() {
             ref={lightboxRef}
             role="dialog"
             aria-modal="true"
-            aria-label={`Photo: ${captionOf(photos[selectedIndex])}`}
+            aria-label={`Photo: ${photos[selectedIndex].caption}`}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -119,8 +108,8 @@ export default function GalleryPage() {
               onClick={(e) => e.stopPropagation()}
             >
               <img loading="lazy" decoding="async" 
-                src={`/images/${folder}/${photos[selectedIndex]}.webp`}
-                alt={captionOf(photos[selectedIndex])} 
+                src={photos[selectedIndex].src}
+                alt={photos[selectedIndex].caption} 
                 className="max-w-full max-h-full object-contain rounded-lg"
               />
 

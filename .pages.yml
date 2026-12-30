@@ -1,0 +1,286 @@
+# The forms at https://app.pagescms.org. Each form edits a file in content/.
+# If you add a research theme in app/research-themes.ts, add it to both "theme" lists here too.
+media:
+  - { name: people, label: Photos of people, input: public/images/team, output: /images/team, extensions: &pictures [jpg, jpeg, png, webp, gif], rename: safe }
+  - { name: gallery, label: Gallery photos, input: public/images/gallery, output: /images/gallery, extensions: *pictures, rename: safe }
+  - { name: news, label: News photos, input: public/images/news, output: /images/news, extensions: *pictures, rename: safe }
+  - { name: covers, label: Paper covers, input: public/images/publications/covers, output: /images/publications/covers, extensions: *pictures, rename: safe }
+  - { name: schemes, label: Paper schemes, input: public/images/publications/schemes, output: /images/publications/schemes, extensions: *pictures, rename: safe }
+
+settings:
+  content:
+    merge: true
+
+content:
+  - name: people
+    label: People and Alumni
+    icon: UserGroup
+    type: collection
+    path: content/people
+    format: json
+    filename: '{name}.json'
+    create: { label: Add a person }
+    view:
+      fields: [name, group, position]
+      primary: name
+      sort: [name, group]
+      search: [name, group]
+      default: { sort: group, order: asc }
+    fields:
+      - { name: name, label: Name, type: string, required: true, description: 'With title, for example **Dr. P. Anandaraj** or **Ms. Athira C. S.**' }
+      - name: group
+        label: Group
+        type: select
+        required: true
+        description: 'Decides where the person appears. When someone leaves, change this to the matching **alumni** group. They move to the Alumni page and all counts update.'
+        options:
+          values: [Postdoc, Ph.D. scholar, Project associate, "Master's student", Ph.D. alumni, Postdoc alumni, M.Sc. alumni, Project fellow alumni, Semester and summer alumni, Lab rotation alumni, B.Tech alumni]
+      - { name: photo, label: Photo, type: image, description: 'A clear portrait, JPG or PNG, below 4 MB. iPhone HEIC photos do not work. The website makes it small by itself.', options: { media: people } }
+      - { name: email, label: Email, type: string, description: 'Shown on the People page only. Ask the person first.' }
+      - { name: info, label: Degrees and fellowship, type: text, description: 'Separate with commas; each part becomes a line. For example: *NPDF fellow, Ph.D.: IIT Madras (2024), M.Sc.: Loyola College (2018)*' }
+      - { name: topic, label: Research topic, type: string, description: 'One short line, for example *Manganese-catalysed methylation with methanol*' }
+      - { name: duration, label: Dates in the lab, type: string, description: 'For alumni, start and end: **Aug 2021 – Jul 2026**. The Alumni page is sorted by the start date.' }
+      - { name: position, label: Position now, type: string, description: 'For alumni: where they are now, for example *Postdoc, University of Bern*' }
+      - { name: thesis, label: Thesis title, type: text, description: For Ph.D. and M.Sc. alumni. }
+      - { name: institution, label: Institution, type: string, description: 'For students who came from another institute.' }
+      - { name: batch, label: Batch, type: string, description: 'For example **BSMS-2021**' }
+      - { name: order, label: Place in the list, type: number, description: 'Optional, for current members. 1 is first. Leave it empty to put the person last.' }
+
+  - name: papers
+    label: Papers
+    icon: BookOpen01
+    type: collection
+    path: content/papers
+    format: json
+    filename: '{number}.json'
+    create: { label: Add a paper by hand }
+    view:
+      fields: [number, title, journal, year]
+      primary: title
+      sort: [number, year]
+      search: [title, authors, journal, doi]
+      default: { sort: number, order: desc }
+    actions:
+      - name: add-paper
+        label: Add a paper from its DOI
+        icon: Add01
+        scope: collection
+        workflow: add-paper.yml
+        confirm: { title: Add a paper from its DOI, message: 'Title, authors, journal and pages are filled in for you. It takes about two minutes. Then open the paper here and add the cover and scheme pictures.', button: Add paper }
+        fields:
+          - { name: doi, label: 'DOI, for example 10.1021/acs.orglett.6c01234', type: text, required: true }
+          - name: theme
+            label: Research theme
+            type: select
+            required: true
+            options:
+              - { value: dehydrogenation, label: Acceptorless dehydrogenative coupling }
+              - { value: borrowing-hydrogen, label: Borrowing hydrogen }
+              - { value: hydrogen-methanol, label: 'Hydrogenation, methanol and hydrogen storage' }
+              - { value: heterogeneous, label: Heterogeneous catalysis and upcycling }
+              - { value: light, label: Light-driven catalysis }
+              - { value: ch-activation, label: C–H activation }
+              - { value: none, label: Fits none of these }
+    fields:
+      - { name: number, label: Number, type: number, required: true, description: 'The next number after the newest paper. Numbers run without gaps.', options: { min: 1 } }
+      - { name: title, label: Title, type: text, required: true }
+      - { name: authors, label: Authors, type: text, required: true, description: 'In the order printed on the paper, separated by commas.' }
+      - { name: journal, label: Journal, type: string, required: true, description: 'Full name, for example *Organic Letters*' }
+      - { name: year, label: Year, type: string, required: true, pattern: { regex: '^(19|20)[0-9]{2}$', message: 'Four digits, for example 2026' } }
+      - { name: volume, label: Volume, type: string, description: Leave empty until the paper has one. }
+      - { name: pages, label: Pages or article number, type: string }
+      - { name: doi, label: DOI, type: string, description: 'For example **10.1002/adsc.70358**, without https://doi.org/' }
+      - name: theme
+        label: Research theme
+        type: select
+        required: true
+        description: Decides which theme on the Research page lists this paper.
+        options:
+          values:
+            - { value: dehydrogenation, label: Acceptorless dehydrogenative coupling }
+            - { value: borrowing-hydrogen, label: Borrowing hydrogen }
+            - { value: hydrogen-methanol, label: 'Hydrogenation, methanol and hydrogen storage' }
+            - { value: heterogeneous, label: Heterogeneous catalysis and upcycling }
+            - { value: light, label: Light-driven catalysis }
+            - { value: ch-activation, label: C–H activation }
+            - { value: none, label: Fits none of these }
+      - { name: highlight, label: Selected paper, type: number, description: 'Optional. 1 to 4 shows this paper under its theme on the Research page. Clear the number on the paper it replaces.', options: { min: 1, max: 4 } }
+      - { name: cover, label: Journal cover, type: image, description: 'Only a cover made for this paper.', options: { media: covers } }
+      - { name: scheme, label: Reaction scheme, type: image, description: 'A scheme the lab drew itself (ChemDraw, saved as PNG). Do not copy the figure from the journal page; the publisher owns it.', options: { media: schemes } }
+
+  - name: news
+    label: News
+    icon: News01
+    type: collection
+    path: content/news
+    format: json
+    filename: '{date}-{title}.json'
+    create: { label: Add news }
+    view:
+      fields: [date, title, type]
+      primary: title
+      sort: [date]
+      default: { sort: date, order: desc }
+    fields:
+      - { name: date, label: Date, type: date, required: true, description: 'Any day in the right month. The website shows month and year.', options: { format: yyyy-MM } }
+      - { name: type, label: Type, type: string, required: true, description: 'One word, for example **Award**, **Joining** or **Milestone**' }
+      - { name: title, label: Title, type: string, required: true }
+      - { name: text, label: Text, type: text, required: true, description: One or two sentences. }
+      - name: photos
+        label: Photos
+        type: object
+        list: { collapsible: { summary: '{description}' } }
+        fields:
+          - { name: photo, label: Photo, type: image, options: { media: news } }
+          - { name: description, label: Description, type: string, description: 'Who or what the photo shows. Read aloud to blind visitors.' }
+
+  - name: gallery
+    label: Gallery
+    icon: Image01
+    type: file
+    path: content/gallery.json
+    list: { collapsible: { collapsed: true, summary: '{index}. {caption}' } }
+    operations: { delete: false }
+    fields:
+      - { name: photo, label: Photo, type: image, required: true, description: 'Add new photos at the **end** of this list. The website shows the newest first.', options: { media: gallery } }
+      - { name: caption, label: Caption, type: string, required: true, description: 'For example *Group lunch, Onam 2026*' }
+
+  - name: pi
+    label: Dr. Balaraman (PI)
+    icon: User
+    type: file
+    path: content/pi.json
+    operations: { delete: false }
+    fields:
+      - { name: citations, label: Citations, type: number, required: true, description: 'From Google Scholar, "All" column, without commas.', options: { min: 1 } }
+      - { name: hIndex, label: h-index, type: number, required: true, description: 'From Google Scholar, "All" column.', options: { min: 1, max: 300 } }
+      - { name: jobTitle, label: Job title, type: string, required: true, description: Changes everywhere on the website. }
+      - { name: department, label: Department, type: string, required: true }
+      - name: awards
+        label: Honours and awards
+        type: object
+        list: { collapsible: { collapsed: true, summary: '{title} ({year})' } }
+        description: 'Newest first. For a new award open the ⋯ menu of the first one and choose **Insert above**.'
+        fields:
+          - { name: title, label: Award, type: string, required: true }
+          - { name: year, label: Year, type: string }
+      - name: career
+        label: Career
+        type: object
+        list: { collapsible: { collapsed: true, summary: '{years}: {role}' } }
+        description: Newest first.
+        fields: &post
+          - { name: years, label: Years, type: string, required: true, description: 'For example **2022 - Present**' }
+          - { name: role, label: Position or degree, type: string, required: true }
+          - { name: place, label: Place, type: string, required: true }
+          - { name: details, label: Details, type: text }
+      - name: education
+        label: Education
+        type: object
+        list: { collapsible: { collapsed: true, summary: '{years}: {role}' } }
+        description: Newest first.
+        fields: *post
+      - name: courses
+        label: Courses taught
+        type: object
+        list: { collapsible: { collapsed: true, summary: '{code} {name}' } }
+        fields:
+          - { name: code, label: Code, type: string, required: true }
+          - { name: name, label: Course, type: string, required: true }
+      - { name: summary, label: One-line summary, type: text }
+      - { name: quote, label: Quote, type: text }
+      - name: links
+        label: Links
+        type: object
+        fields:
+          - { name: cv, label: CV (Google Drive link), type: string, description: 'To update the CV, replace the file in Google Drive (Manage versions). The link then stays the same.' }
+          - { name: googleScholar, label: Google Scholar, type: string }
+          - { name: orcid, label: ORCID number, type: string }
+          - { name: x, label: X (Twitter), type: string }
+          - { name: linkedin, label: LinkedIn, type: string }
+
+  - name: patents
+    label: Patents
+    icon: Certificate01
+    type: file
+    path: content/patents.json
+    list: { collapsible: { collapsed: true, summary: '{type}: {title}' } }
+    operations: { delete: false }
+    fields:
+      - { name: type, label: Type, type: select, required: true, options: { values: [Indian filing, US patent, US application] } }
+      - { name: title, label: Title, type: text, required: true }
+      - { name: inventors, label: Inventors, type: text }
+      - { name: number, label: Number, type: string, required: true }
+      - { name: year, label: Year, type: string }
+      - { name: partner, label: Industry partner, type: string, description: Only if filed with a company. }
+
+  - name: resources
+    label: Resources links
+    icon: Link01
+    type: file
+    path: content/resources.json
+    list: { collapsible: { collapsed: true, summary: '{category}: {title}' } }
+    operations: { delete: false }
+    fields:
+      - { name: title, label: Title, type: string, required: true }
+      - { name: category, label: Tab, type: select, required: true, options: { values: [Analysis, At the bench, Purification, Reference, Safety and sustainability] } }
+      - { name: description, label: Description, type: text }
+      - { name: id, label: Short name, type: string, required: true, description: 'Used in the web address: small letters and hyphens. Do not change an old one.', pattern: { regex: '^[a-z0-9-]+$', message: 'Small letters, numbers and hyphens only' } }
+      - name: items
+        label: Links
+        type: object
+        list: { collapsible: { collapsed: true, summary: '{title}' } }
+        fields:
+          - { name: title, label: Title, type: string, required: true }
+          - { name: url, label: Web address, type: string, required: true, description: 'Full address, starting with https://. Link to papers and official pages; do not upload copies of them.' }
+
+  - name: lab
+    label: Join, instruments and funding
+    icon: Building03
+    type: file
+    path: content/lab.json
+    operations: { delete: false }
+    fields:
+      - name: openings
+        label: Openings now
+        type: object
+        list: { collapsible: { summary: '{title}' } }
+        description: 'Shown on the Join page. Remove an opening when it is filled or its deadline has passed.'
+        fields:
+          - { name: title, label: Position, type: string, required: true, description: 'For example *Junior Research Fellow (ANRF project)*' }
+          - { name: details, label: Details, type: text }
+          - { name: deadline, label: Apply by, type: string, description: 'For example **15 March 2027**' }
+          - { name: link, label: Link to the advertisement, type: string }
+      - { name: joinIntro, label: Join page introduction, type: text }
+      - name: waysToJoin
+        label: Ways to join
+        type: object
+        list: { collapsible: { collapsed: true, summary: '{title}' } }
+        fields:
+          - { name: title, label: Title, type: string, required: true }
+          - { name: text, label: Text, type: text, required: true }
+          - name: links
+            label: Links
+            type: object
+            list: true
+            fields:
+              - { name: label, label: Text, type: string, required: true }
+              - { name: url, label: Web address, type: string, required: true }
+      - { name: howToApply, label: What to send when applying, type: string, list: true }
+      - name: instruments
+        label: Instruments
+        type: object
+        list: { collapsible: { summary: '{name}' } }
+        description: Shown on the Research page once the list has an entry.
+        fields:
+          - { name: name, label: Instrument, type: string, required: true }
+          - { name: detail, label: Make or use, type: string }
+      - name: funding
+        label: Funding
+        type: object
+        list: { collapsible: { summary: '{agency}' } }
+        description: Shown on the Research page once the list has an entry.
+        fields:
+          - { name: agency, label: Agency, type: string, required: true }
+          - { name: title, label: Project, type: string }
+          - { name: years, label: Years, type: string }
