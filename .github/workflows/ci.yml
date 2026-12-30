@@ -1,4 +1,4 @@
-# Runs on every pull request: data check, lint, types and build.
+# Runs on every pull request: content check, tests, lint, types and build.
 # A red cross on the pull request means something would break, so don't merge it yet.
 name: Check site
 
@@ -18,8 +18,10 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - name: Paper, theme and photo data
+      - name: People, papers, news and photos
         run: npm run check
+      - name: Mistakes are caught
+        run: npm test
       - name: Lint
         run: npm run lint
       - name: Build

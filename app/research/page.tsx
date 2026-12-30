@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import { publications } from '../publications_master';
-import { facilities, funding } from '../data';
+import { lab } from '../data';
 import { PageHeader, SectionHeading, cardHover, pageMain } from '@/components/ui';
 import ChemText from '../../components/ChemText';
 import { ResearchThemeArt } from '@/components/ResearchThemeArt';
@@ -73,6 +73,8 @@ function Citation({ id }: { id: number }) {
 }
 
 const themes = researchThemes;
+const facilities = lab.instruments ?? [];
+const funding = lab.funding ?? [];
 
 export default function ResearchPage() {
   return (

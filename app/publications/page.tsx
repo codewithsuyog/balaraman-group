@@ -105,7 +105,7 @@ export default function PublicationsPage() {
 
   const patentsShown = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return patentRows.filter((p) => !q || `${p.title} ${p.authors ?? ''} ${p.number ?? ''} ${p.coapplicant ?? ''}`.toLowerCase().includes(q));
+    return patentRows.filter((p) => !q || `${p.title} ${p.inventors ?? ''} ${p.number} ${p.partner ?? ''}`.toLowerCase().includes(q));
   }, [query]);
 
   const filtered = useMemo(() => {

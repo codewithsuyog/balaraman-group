@@ -4,45 +4,10 @@ import { animate, motion, useMotionValue, useReducedMotion } from 'framer-motion
 import React, { useEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
 import Image from 'next/image';
+import { gallery } from '@/app/data';
 
-export const galleryItems = [
-  { id: 36, url: '/images/gallery/36.webp', title: 'Group photo beside the department building' },
-  { id: 35, url: '/images/gallery/35.webp', title: 'Group photo on the lawn, seen from above' },
-  { id: 34, url: '/images/gallery/34.webp', title: 'Group photo on the lawn, seen from above' },
-  { id: 33, url: '/images/gallery/33.webp', title: 'Postdocs with Dr. Balaraman' },
-  { id: 32, url: '/images/gallery/32.webp', title: 'BS-MS students with Dr. Balaraman at the Coliseum' },
-  { id: 31, url: '/images/gallery/31.webp', title: 'Ph.D. scholars with Dr. Balaraman at the Coliseum' },
-  { id: 30, url: '/images/gallery/30.webp', title: 'Full group on the IISER Tirupati lawn' },
-  { id: 29, url: '/images/gallery/29.webp', title: 'Full group on the IISER Tirupati lawn' },
-  { id: 28, url: '/images/gallery/28.webp', title: 'Group photo outside the department building' },
-  { id: 27, url: '/images/gallery/27.webp', title: 'Dr. Balaraman' },
-  { id: 26, url: '/images/gallery/26.webp', title: 'Group photo in the lift' },
-  { id: 25, url: '/images/gallery/25.webp', title: 'Members in the lab' },
-  { id: 24, url: '/images/gallery/24.webp', title: 'Holi celebration' },
-  { id: 23, url: '/images/gallery/23.webp', title: 'Collage of member portraits' },
-  { id: 22, url: '/images/gallery/22.webp', title: 'Four members on campus' },
-  { id: 21, url: '/images/gallery/21.webp', title: 'Collage: Organometallics and Sustainable Catalysis Group, with journal covers' },
-  { id: 20, url: '/images/gallery/20.webp', title: 'Group photo with a framed gift' },
-  { id: 19, url: '/images/gallery/19.webp', title: 'Members in the lab' },
-  { id: 18, url: '/images/gallery/18.webp', title: "Collage: Raman's Research Group lab life" },
-  { id: 17, url: '/images/gallery/17.webp', title: 'Group photo in the courtyard garden' },
-  { id: 16, url: '/images/gallery/16.webp', title: 'Group photo in the department' },
-  { id: 15, url: '/images/gallery/15.webp', title: 'Group photo in a classroom' },
-  { id: 14, url: '/images/gallery/14.webp', title: 'Convocation: graduates with their certificates' },
-  { id: 13, url: '/images/gallery/13.webp', title: 'Convocation: graduates with their certificates' },
-  { id: 12, url: '/images/gallery/12.webp', title: 'Presenting a framed group photo' },
-  { id: 11, url: '/images/gallery/11.webp', title: 'Group photo in the department corridor' },
-  { id: 10, url: '/images/gallery/10.webp', title: "Collage: Raman's Research Group, 2021–2022" },
-  { id: 9, url: '/images/gallery/9.webp', title: 'Members holding framed group collages' },
-  { id: 8, url: '/images/gallery/8.webp', title: 'Group photo at a restaurant' },
-  { id: 7, url: '/images/gallery/7.webp', title: 'Group dinner' },
-  { id: 6, url: '/images/gallery/6.webp', title: 'Group celebration with a gift' },
-  { id: 5, url: '/images/gallery/5.webp', title: 'Students on the lawn by the Vivante sign' },
-  { id: 4, url: '/images/gallery/4.webp', title: 'Group photo in a seminar hall' },
-  { id: 3, url: '/images/gallery/3.webp', title: 'Group photo indoors' },
-  { id: 2, url: '/images/gallery/2.webp', title: 'Collage: Organometallic Catalysis for Sustainability, 2022–2023' },
-  { id: 1, url: '/images/gallery/1.webp', title: 'Group outing at a café' },
-];
+// Newest first; numbered from the oldest photo, so a photo keeps its number when new ones are added
+const galleryItems = gallery.map((g, i) => ({ id: gallery.length - i, url: g.src, title: g.caption }));
 
 const FULL_WIDTH_PX = 120;
 const COLLAPSED_WIDTH_PX = 35;

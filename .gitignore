@@ -40,3 +40,7 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 /.next-check/
+
+# made from content/ by scripts/build-content.mjs
+/app/generated/
+/public/images/**/_web/
