@@ -35,7 +35,7 @@ content:
         description: 'Decides where the person appears. When someone leaves, change this to the matching **alumni** group. They move to the Alumni page and all counts update.'
         options:
           values: [Postdoc, Ph.D. scholar, Project associate, "Master's student", Ph.D. alumni, Postdoc alumni, M.Sc. alumni, Project fellow alumni, Semester and summer alumni, Lab rotation alumni, B.Tech alumni]
-      - { name: photo, label: Photo, type: image, description: 'A clear portrait, JPG or PNG, below 4 MB. iPhone HEIC photos do not work. The website makes it small by itself.', options: { media: people } }
+      - { name: photo, label: Photo, type: image, description: 'A clear portrait, JPG or PNG. iPhone HEIC photos do not work. The website makes it small by itself.', options: { media: people } }
       - { name: email, label: Email, type: string, description: 'Shown on the People page only. Ask the person first.' }
       - { name: info, label: Degrees and fellowship, type: text, description: 'Separate with commas; each part becomes a line. For example: *NPDF fellow, Ph.D.: IIT Madras (2024), M.Sc.: Loyola College (2018)*' }
       - { name: topic, label: Research topic, type: string, description: 'One short line, for example *Manganese-catalysed methylation with methanol*' }

@@ -35,6 +35,7 @@ it reads [AGENTS.md](AGENTS.md) for the steps. The lab's Word document "Website 
 | Job | When | What it does |
 |-----|------|--------------|
 | Check site | every pull request | content, mistakes test, lint and build |
+| Check saved content | every save | if something is wrong, opens an issue that says what to fix |
 | Check resource links | 1st of each month | opens an issue if a Resources link is broken |
 | Add paper from DOI | the button in the Papers form | fills in a new paper from Crossref |
 

@@ -1,0 +1,46 @@
+# Runs after every save from the forms. If something is wrong, the old website stays online and this opens an
+# issue (GitHub emails it) that says in plain words what to fix. The next correct save closes the issue.
+name: Check saved content
+
+on:
+  push:
+    branches: [master]
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: check-content
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TITLE: The website was not updated
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Check people, papers, news and photos
+        id: check
+        shell: bash
+        run: |
+          if node scripts/build-content.mjs > result.txt 2>&1; then echo "ok=yes" >> "$GITHUB_OUTPUT"; else echo "ok=no" >> "$GITHUB_OUTPUT"; fi
+          tee -a "$GITHUB_STEP_SUMMARY" < result.txt
+      - name: Say what is wrong
+        if: steps.check.outputs.ok == 'no'
+        run: |
+          OPEN=$(gh issue list --state open --search "$TITLE in:title" --json number --jq '.[0].number')
+          if [ -n "$OPEN" ]; then gh issue comment "$OPEN" --body-file result.txt; else gh issue create --title "$TITLE" --body-file result.txt; fi
+          exit 1
+      - name: Close the old message
+        if: steps.check.outputs.ok == 'yes'
+        run: |
+          for n in $(gh issue list --state open --search "$TITLE in:title" --json number --jq '.[].number'); do gh issue close "$n" --comment "Fixed. The website is updating again."; done
