@@ -1,13 +1,21 @@
 'use client';
 
-import { animate, motion, useMotionValue, useReducedMotion } from 'framer-motion';
-import React, { useEffect, useRef, useState } from 'react';
+import { animate, motion, useMotionValue } from 'framer-motion';
+import React, { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
 import Image from 'next/image';
 import { gallery } from '@/app/data';
 
 // Newest first; numbered from the oldest photo, so a photo keeps its number when new ones are added
 const galleryItems = gallery.map((g, i) => ({ id: gallery.length - i, url: g.src, title: g.caption }));
+
+// Read after hydration: the server cannot know the setting, and framer's useReducedMotion made the two renders differ
+const REDUCE = '(prefers-reduced-motion: reduce)';
+const watchReduce = (onChange: () => void) => {
+  const query = window.matchMedia(REDUCE);
+  query.addEventListener('change', onChange);
+  return () => query.removeEventListener('change', onChange);
+};
 
 const FULL_WIDTH_PX = 120;
 const COLLAPSED_WIDTH_PX = 35;
@@ -20,9 +28,9 @@ function FramerCarouselThumbnails() {
   const [imgErrors, setImgErrors] = useState<Record<number, boolean>>({});
   // Autoplay stops while hovered or focused, when the visitor pauses it, or when they prefer reduced motion (WCAG 2.2.2).
   const [hovered, setHovered] = useState(false);
-  const [userPaused, setUserPaused] = useState(false);
-  const reduceMotion = useReducedMotion();
-  const playing = !userPaused && !reduceMotion;
+  const [userChoice, setUserChoice] = useState<boolean | null>(null); // null until Play or Pause is pressed
+  const reduceMotion = useSyncExternalStore(watchReduce, () => window.matchMedia(REDUCE).matches, () => false);
+  const playing = userChoice ?? !reduceMotion;
   const containerRef = useRef<HTMLDivElement | null>(null);
 
   const x = useMotionValue(0);
@@ -158,7 +166,7 @@ function FramerCarouselThumbnails() {
 
         <button
           type='button'
-          onClick={() => setUserPaused((p) => !p)}
+          onClick={() => setUserChoice(!playing)}
           aria-label={playing ? 'Pause slideshow' : 'Play slideshow'}
           className='self-end inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs text-secondary hover:text-foreground border border-line transition-colors'
         >
