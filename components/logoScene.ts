@@ -164,7 +164,9 @@ export function playLogoScene(canvas: HTMLCanvasElement, place: DOMRect, on: { f
   canvas.width = Math.round(W * dpr);
   canvas.height = Math.round(H * dpr);
 
-  const renderer = createMoleculeRenderer(W, H, dpr);
+  // The molecules are drawn a little less fine than the logo; on phones and very large screens that saves most of the work
+  const phone = W < 700;
+  const renderer = createMoleculeRenderer(W, H, Math.min(dpr, phone ? 1.5 : 2, Math.sqrt(2e6 / (W * H))));
   if (!renderer) { on.end(); return () => {}; }
   const soft = document.createElement('canvas'), softCtx = soft.getContext('2d')!; // small copy of the logo, for the blur
   const logo = new Image();
@@ -198,6 +200,7 @@ export function playLogoScene(canvas: HTMLCanvasElement, place: DOMRect, on: { f
     [7, 0.58, -0.06, -21], [3, -0.48, 0.18, -23], [1, -0.16, 0.5, -26], [8, 0.2, 0.28, -28], [0, -0.68, -0.72, -19], [5, 0.9, 0.74, -24],
     [3, -1.02, -0.86, 9], [7, 1.5, 1.0, 9],
   ] as [number, number, number, number][]).forEach(([shape, x, y, z]) => {
+    if (phone && z < -20) return; // a small screen only shows these as clutter
     const spread = W < H * 1.4 && z > -9 && z < 0 ? 1.8 : 1; // narrow screens: no room beside the catalyst, so above and below it
     release(shape, [(x * wide * (LENS - z)) / LENS / 2, (y * spread * high * (LENS - z)) / LENS / 2, z]);
   });
@@ -208,7 +211,9 @@ export function playLogoScene(canvas: HTMLCanvasElement, place: DOMRect, on: { f
   const bubbles = [-0.62, 0.48, 0.82, -0.3].flatMap((x, group) => Array.from({ length: 5 }, () => ({
     at: [x * wide * 0.5 + (random() - 0.5) * 1.6, -high * 0.5 + (random() - 0.5) * high * 0.8 - group, -2 - random() * 9] as Vec, r: 0.06 + random() ** 2 * 0.3, up: 0.7 + random() * 0.8, phase: random() * 6,
   })));
-  const specks = Array.from({ length: 70 }, () => ({ at: [(random() - 0.5) * wide * 1.7, (random() - 0.5) * high * 1.7, mix(-7, 5, random())] as Vec, r: 0.018 + random() * 0.03, phase: random() * 6 }));
+  const specks = Array.from({ length: phone ? 35 : 70 }, () => ({ at: [(random() - 0.5) * wide * 1.7, (random() - 0.5) * high * 1.7, mix(-7, 5, random())] as Vec, r: 0.018 + random() * 0.03, phase: random() * 6 }));
+
+  let quality = 2; // 2 everything, 1 lighter, 0 no blur or glow; drops when the film runs below about 28 frames a second
 
   // The picture inside the tube
   const film = (t: number, X: (x: number) => number, Y: (y: number) => number, f: number, pull: number) => {
@@ -284,7 +289,7 @@ export function playLogoScene(canvas: HTMLCanvasElement, place: DOMRect, on: { f
       tube: [X(TUBE.liquidLeft), X(TUBE.liquidRight)],
       focus: CAMERA.sharp(t) * unit, aperture: 0.052 / unit,
       glow: [spot.x, spot.y, 2.3 * unit, Math.exp(-(((t - peak) / 0.3) ** 2))],
-    });
+    }, quality);
   };
 
   const frame = (t: number) => {
@@ -399,17 +404,26 @@ export function playLogoScene(canvas: HTMLCanvasElement, place: DOMRect, on: { f
     ctx.restore();
   };
 
-  let t = 0, last = 0, frames = 0, began = 0, landed = false;
+  let t = 0, last = 0, frames = 0, since = 0, counted = 0, landed = false;
   const finish = () => { renderer.dispose(); on.end(); };
   let raf = requestAnimationFrame(function tick(now) {
     // A slow or hidden tab pauses the film instead of skipping it
     if (last) t += Math.min(0.05, (now - last) / 1000);
-    // Too slow to look good (under about 15 frames a second): show the page instead
-    if (++frames === 20 && now - began > 1300 && !document.hidden) return finish();
-    if (frames === 1) began = now;
+    // Every 10 frames (or half a second): too slow, so draw less; hopeless, or under about 15 frames a second
+    // with the least, show the page instead
+    // The first frames also prepare the graphics card, and a gap of a second means the tab was hidden: neither counts.
+    frames++;
+    if (frames <= 3 || now - last > 1000) { since = now; counted = 0; }
+    else if (++counted === 10 || (counted > 3 && now - since > 500)) {
+      const each = (now - since) / counted;
+      since = now; counted = 0;
+      if (each > 200 || (each > 66 && quality === 0)) return finish();
+      if (each > 36 && quality > 0) quality--;
+    }
     last = now;
     // Wait inside the tube until the logo picture has arrived
     if (t > PULL && !logo.naturalWidth) { if (logo.complete) return finish(); t = PULL; }
+    canvas.dataset.quality = String(quality);
     frame(Math.min(t, END));
     if (frames === 1) on.firstFrame();
     if (!landed && t > GLIDE + 0.55) { landed = true; on.landing(); }

@@ -200,7 +200,7 @@ export function createMoleculeRenderer(width: number, height: number, scale: num
   const canvas = document.createElement('canvas');
   canvas.width = Math.round(width * scale);
   canvas.height = Math.round(height * scale);
-  const gl = canvas.getContext('webgl2', { antialias: false, alpha: false, depth: false });
+  const gl = canvas.getContext('webgl2', { antialias: false, alpha: false, depth: false, failIfMajorPerformanceCaveat: true }); // no graphics card: no film
   if (!gl) return null;
   const deep = !!gl.getExtension('EXT_color_buffer_float') || !!gl.getExtension('EXT_color_buffer_halfTubefloat');
   const FORMAT = deep ? gl.RGBA16F : gl.RGBA8;

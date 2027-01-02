@@ -32,7 +32,7 @@ export function LogoIntro() {
     window.addEventListener('keydown', onKey);
     import('./logoScene').then(({ playLogoScene }) => {
       if (over || !canvas.current) return;
-      if (performance.now() > PATIENCE && window.location.hostname !== 'localhost') return end();
+      if (performance.now() > PATIENCE && window.location.search !== '?intro') return end();
       stop = playLogoScene(canvas.current, logo.getBoundingClientRect(), {
         firstFrame: () => { hero.dataset.intro = 'play'; },
         landing: () => { hero.dataset.intro = 'land'; },
