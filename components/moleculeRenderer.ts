@@ -139,7 +139,10 @@ precision highp float;
 in vec2 vUv; uniform sampler2D uPicture; uniform vec2 uPixel; uniform float uRadius, uStep; out vec4 outColour;
 void main() {
   vec4 middle = texture(uPicture, vUv);
-  float own = (middle.a * 2.0 - 1.0), ownSize = abs(own) * uRadius;
+  // On the outline of a near thing, near and far mix to "in focus" and would leave a sharp dashed line: use the nearest value around
+  float nearest = middle.a;
+  for (int i = 0; i < 8; i++) { float w = float(i) * 0.7854; nearest = max(nearest, texture(uPicture, vUv + vec2(cos(w), sin(w)) * uPixel * 1.5).a); }
+  float own = (nearest > 0.53 ? nearest : middle.a) * 2.0 - 1.0, ownSize = abs(own) * uRadius;
   vec3 sum = middle.rgb; float count = 1.0, soft = 0.0, radius = uStep;
   for (float a = 0.0; radius < uRadius; a += 2.39996323) {
     vec4 s = texture(uPicture, vUv + vec2(cos(a), sin(a)) * uPixel * radius);
