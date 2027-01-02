@@ -1,0 +1,71 @@
+.stage {
+  position: relative;
+  display: block;
+}
+/* The finished logo is the normal state. The scene exists only while [data-intro] is set and motion is allowed. */
+.scene {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .stage[data-intro] .scene {
+    display: block;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+    animation: leave 0.45s 2.65s ease-out forwards;
+  }
+  .stage[data-intro] .logo {
+    animation: appear 0.7s 2.1s var(--ease) both;
+  }
+  .h2,
+  .co2 {
+    animation: drift 1.6s cubic-bezier(0.45, 0.1, 0.3, 1) both;
+  }
+  .co2 > * {
+    animation: absorb 0.5s 2s ease-in forwards;
+  }
+  .bond {
+    stroke: #d6dade;
+    animation: stretch 0.55s 1.5s var(--ease) both;
+  }
+  .atom {
+    animation: part 0.55s 1.5s var(--ease) both;
+  }
+  .side {
+    stroke-dasharray: 1;
+    animation: close 0.4s 1.85s ease-out both;
+  }
+}
+
+@keyframes drift {
+  from { transform: translate(var(--x0), var(--y0)) rotate(var(--r0)) scale(3); }
+  to { transform: translate(var(--x), var(--y)) rotate(var(--r)) scale(1); }
+}
+/* The H-H bond grows until its two atoms sit on neighbouring corners */
+@keyframes stretch {
+  from { transform: scaleX(20); }
+  to { transform: scaleX(77); stroke: var(--bond); }
+}
+@keyframes part {
+  from { transform: translateX(calc(var(--side) * 20px)); }
+  to { transform: translateX(calc(var(--side) * 77px)); }
+}
+/* Opacity too: a round line cap would show as a dot before the line starts */
+@keyframes close {
+  from { stroke-dashoffset: 1; opacity: 0; }
+  10% { opacity: 1; }
+  to { stroke-dashoffset: 0; }
+}
+@keyframes absorb {
+  to { transform: scale(0.2); opacity: 0; }
+}
+@keyframes appear {
+  from { opacity: 0; transform: scale(0.9); }
+}
+@keyframes leave {
+  to { opacity: 0; visibility: hidden; }
+}

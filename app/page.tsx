@@ -8,6 +8,7 @@ import { ArrowRight, ChevronDown, X } from 'lucide-react';
 import { piStats, news } from './data';
 import { researchThemes } from './research-themes';
 import { ResearchThemeArt } from '@/components/ResearchThemeArt';
+import { LogoIntro } from '@/components/LogoIntro';
 import { NewsImages } from '@/components/NewsImages';
 import { cardHover } from '@/components/ui';
 import { featuredPublications as publications } from './publications_featured';
@@ -133,13 +134,7 @@ export default function Home() {
             aria-label="View the EBR lab emblem"
             className="enter mx-auto mb-6 md:mb-8 block w-24 sm:w-28 md:w-32 rounded-lg transition duration-(--dur) hover:scale-[1.04] active:scale-[0.98]"
           >
-            <img
-              src="/images/lab-logo-hex-320.webp"
-              alt=""
-              width={282}
-              height={320}
-              className="w-full h-auto drop-shadow-[0_8px_24px_rgba(0,0,0,0.35)]"
-            />
+            <LogoIntro />
           </button>
           <h1 className="enter text-5xl sm:text-6xl md:text-8xl lg:text-9xl font-bold tracking-tighter text-white leading-[0.9] mb-8" style={{ '--i': 1 } as React.CSSProperties}>
             Raman&apos;s<br />
