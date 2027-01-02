@@ -12,7 +12,8 @@ export const introHero = styles.hero;
 // On a slow connection the page matters more than the film: not started by now (ms), not played. Same time in the CSS.
 const PATIENCE = 3000;
 
-const markFirstVisit = `try{if(!sessionStorage.getItem('logo-intro')&&!matchMedia('(prefers-reduced-motion: reduce)').matches){sessionStorage.setItem('logo-intro','1');document.currentScript.parentElement.dataset.intro='wait'}}catch(e){}`;
+// On the developer's own computer, /?intro plays the film every time
+const markFirstVisit = `try{if((!sessionStorage.getItem('logo-intro')||location.hostname=='localhost'&&location.search=='?intro')&&!matchMedia('(prefers-reduced-motion: reduce)').matches){sessionStorage.setItem('logo-intro','1');document.currentScript.parentElement.dataset.intro='wait'}}catch(e){}`;
 
 export function LogoIntro() {
   const overlay = useRef<HTMLDivElement>(null);
@@ -31,7 +32,7 @@ export function LogoIntro() {
     window.addEventListener('keydown', onKey);
     import('./logoScene').then(({ playLogoScene }) => {
       if (over || !canvas.current) return;
-      if (performance.now() > PATIENCE) return end();
+      if (performance.now() > PATIENCE && window.location.hostname !== 'localhost') return end();
       stop = playLogoScene(canvas.current, logo.getBoundingClientRect(), {
         firstFrame: () => { hero.dataset.intro = 'play'; },
         landing: () => { hero.dataset.intro = 'land'; },

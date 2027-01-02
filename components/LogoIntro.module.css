@@ -51,7 +51,7 @@
 
 /* Green liquid until the first frame. If the film cannot start within 3 seconds, show the normal hero. */
 .hero[data-intro='wait'] .overlay {
-  background: linear-gradient(90deg, #3f7d33, #5f9c38 32%, #35703d 70%, #17463c);
+  background: #03150f;
   animation: give-up 0s 3s forwards;
 }
 .hero[data-intro='wait'] :global(.enter),
