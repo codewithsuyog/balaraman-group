@@ -20,7 +20,7 @@ export const team = teamData as Record<TeamGroup, Person[]>;
 export type NewsItem = { id: string; date: string; type: string; title: string; detail: string; images?: NewsImage[] };
 export const news = newsData as NewsItem[]; // newest first
 
-export const gallery = galleryData as { src: string; caption: string }[]; // newest first
+export const gallery = galleryData as { src: string; caption: string; ratio: number }[]; // newest first
 
 type Post = { years: string; role: string; place: string; details?: string };
 export const pi = piData as {

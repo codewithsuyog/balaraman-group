@@ -176,6 +176,11 @@ const stats = {
   phdCompleted: team.alumniPhd.length, phdPursuing: team.currentPhd.length, currentPostdocs: team.postdocs.length,
   mscAlumni: team.alumniMsc.length, formerProjectFellows: team.alumniProjectFellows.length,
 };
+// Shape of each gallery photo (width divided by height), so the album can size it before it loads. Orientation 5 to 8 = lying on its side.
+for (const g of gallery) {
+  const { width, height, orientation } = await sharp(`public${g.src}`).metadata();
+  g.ratio = Number((orientation >= 5 ? height / width : width / height).toFixed(3));
+}
 const OUT = 'app/generated';
 rmSync(OUT, { recursive: true, force: true });
 mkdirSync(OUT, { recursive: true });

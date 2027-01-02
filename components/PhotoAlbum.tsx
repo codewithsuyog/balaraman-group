@@ -8,7 +8,7 @@ import styles from './PhotoAlbum.module.css';
 
 // The gallery as a bound album: two pages side by side, one on phones. Pages turn with the buttons, the arrow keys,
 // a swipe or the small photos below. A turning page is cut into strips, so it bends like paper.
-type Photo = { src: string; caption: string };
+type Photo = { src: string; caption: string; ratio: number };
 type Page = { kind: 'cover' } | { kind: 'plate' } | { kind: 'blank' } | { kind: 'photo'; index: number };
 
 const STRIPS = 8;
@@ -85,15 +85,23 @@ export function PhotoAlbum({ photos, onOpen }: { photos: Photo[]; onOpen: (index
   const nowRef = useRef(now);
   useLayoutEffect(() => { nowRef.current = now; });
 
-  // The album opens by itself once
+  // Photos load when the album comes near the screen. It opens by itself once, when most of it can be seen.
+  const [near, setNear] = useState(false);
+  const visible = useRef(false);
   useEffect(() => {
-    const timer = setTimeout(() => { if (nowRef.current === 0 && !drag.current) latest.current(1); }, 1000);
-    return () => { clearTimeout(timer); running.current?.stop(); };
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const coming = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setNear(true); coming.disconnect(); } }, { rootMargin: '600px' });
+    const seen = new IntersectionObserver(([e]) => {
+      visible.current = e.isIntersecting;
+      if (e.isIntersecting) timer ??= setTimeout(() => { if (nowRef.current === 0 && !drag.current) latest.current(1); }, 1000);
+    }, { threshold: 0.6 });
+    if (book.current) { coming.observe(book.current); seen.observe(book.current); }
+    return () => { clearTimeout(timer); coming.disconnect(); seen.disconnect(); running.current?.stop(); };
   }, []);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (document.querySelector('[role="dialog"]') || e.altKey || e.ctrlKey || e.metaKey) return;
+      if (!visible.current || document.querySelector('[role="dialog"]') || e.altKey || e.ctrlKey || e.metaKey) return;
       if (e.key === 'ArrowRight') latest.current(nowRef.current + 1);
       if (e.key === 'ArrowLeft') latest.current(nowRef.current - 1);
     };
@@ -184,7 +192,7 @@ export function PhotoAlbum({ photos, onOpen }: { photos: Photo[]; onOpen: (index
 
       {/* Photos of the next and previous pages, loaded ahead so a page never turns to an empty one */}
       <div className={styles.ahead} aria-hidden="true">
-        {[now - 1, now + 1, now + 2].flatMap((i) => (i > 0 && i <= last ? open(i) : [])).map((page) => page?.kind === 'photo' && (
+        {near && [now - 1, now + 1, now + 2].flatMap((i) => (i > 0 && i <= last ? open(i) : [])).map((page) => page?.kind === 'photo' && (
           <AlbumImage key={page.index} photo={photos[page.index]} alt="" />
         ))}
       </div>
@@ -193,7 +201,7 @@ export function PhotoAlbum({ photos, onOpen }: { photos: Photo[]; onOpen: (index
 }
 
 const AlbumImage = ({ photo, alt }: { photo: Photo; alt: string }) => (
-  <Image src={photo.src} alt={alt} width={1200} height={800} loading="eager" sizes="(min-width: 768px) 480px, 80vw" draggable={false} className={styles.photo} />
+  <Image src={photo.src} alt={alt} width={Math.round(1200 * photo.ratio)} height={1200} loading="eager" sizes="(min-width: 768px) 47vw, 90vw" draggable={false} className={styles.photo} style={{ '--ratio': photo.ratio } as React.CSSProperties} />
 );
 
 // One strip of the turning page; the next strip hangs on its free edge
@@ -215,7 +223,7 @@ function PageFace({ page, side, photos, onOpen, onCover }: { page?: Page; side: 
       <>
         <span className={styles.frame} />
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/images/lab-logo-hex-320.webp" alt="" width={282} height={320} draggable={false} className={styles.emblem} />
+        <img src="/images/lab-logo-hex-320.webp" alt="" width={282} height={320} draggable={false} loading="lazy" className={styles.emblem} />
         <span className={styles.title}>Raman&apos;s Research Lab</span>
         <span className={styles.subtitle}>Photographs</span>
       </>

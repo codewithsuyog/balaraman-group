@@ -5,7 +5,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import Link from 'next/link';
 import Image from 'next/image';
 import { ArrowRight, ChevronDown, X } from 'lucide-react';
-import { piStats, news } from './data';
+import { gallery, piStats, news } from './data';
 import { researchThemes } from './research-themes';
 import { ResearchThemeArt } from '@/components/ResearchThemeArt';
 import { introHero, LogoIntro } from '@/components/LogoIntro';
@@ -14,7 +14,8 @@ import { cardHover } from '@/components/ui';
 import { featuredPublications as publications } from './publications_featured';
 import ChemText from '../components/ChemText';
 import { useDialogFocus } from '@/components/useDialogFocus';
-import FramerCarouselThumbnails from '@/components/ui/framer-thumbnails';
+import { PhotoAlbum } from '@/components/PhotoAlbum';
+import { PhotoLightbox } from '@/components/PhotoLightbox';
 
 
 
@@ -80,6 +81,7 @@ const FeaturedPublication = ({ pub }: { pub: PubData }) => {
 
 export default function Home() {
   const [logoModalOpen, setLogoModalOpen] = useState(false);
+  const [photo, setPhoto] = useState<number | null>(null);
   const logoDialogRef = useDialogFocus<HTMLDivElement>(logoModalOpen);
 
   useEffect(() => {
@@ -247,7 +249,7 @@ export default function Home() {
               All photos <ArrowRight size={16} />
             </Link>
           </div>
-          <div className="reveal"><FramerCarouselThumbnails /></div>
+          <PhotoAlbum photos={gallery} onOpen={setPhoto} />
         </div>
       </section>
 
@@ -263,6 +265,8 @@ export default function Home() {
           </Link>
         </div>
       </section>
+
+      <PhotoLightbox photos={gallery} index={photo} onChange={setPhoto} />
 
       {/* LAB EMBLEM DIALOG */}
       <AnimatePresence>

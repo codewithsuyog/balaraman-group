@@ -2,12 +2,12 @@
 import React from 'react';
 import { PageHeader, chipClass, pageMain } from '@/components/ui';
 import { PhotoAlbum } from '@/components/PhotoAlbum';
-import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowLeft, ArrowRight, X, Maximize2, ChevronLeft, ChevronRight, BookOpen, LayoutGrid } from 'lucide-react';
+import { PhotoLightbox } from '@/components/PhotoLightbox';
+import { motion } from 'framer-motion';
+import { Maximize2, BookOpen, LayoutGrid } from 'lucide-react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { gallery as photos } from '../data';
-import { useDialogFocus } from '@/components/useDialogFocus';
 
 const GalleryCard = ({ src, caption, index, onOpen }: { src: string, caption: string, index: number, onOpen: (index: number) => void }) => {
   const [failed, setFailed] = React.useState(false);
@@ -52,20 +52,6 @@ const GalleryCard = ({ src, caption, index, onOpen }: { src: string, caption: st
 export default function GalleryPage() {
   const [view, setView] = React.useState<'album' | 'grid'>('album');
   const [selectedIndex, setSelectedIndex] = React.useState<number | null>(null);
-  const lightboxRef = useDialogFocus<HTMLDivElement>(selectedIndex !== null);
-
-  // Keyboard navigation for lightbox
-  React.useEffect(() => {
-    if (selectedIndex === null) return;
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setSelectedIndex(null);
-      if (e.key === 'ArrowRight') setSelectedIndex((prev) => prev !== null ? (prev + 1) % photos.length : null);
-      if (e.key === 'ArrowLeft') setSelectedIndex((prev) => prev !== null ? (prev - 1 + photos.length) % photos.length : null);
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [selectedIndex]);
-
 
   return (
     <main id="main" className={pageMain}>
@@ -89,70 +75,7 @@ export default function GalleryPage() {
         )}
       </div>
 
-      {/* LIGHTBOX WITH ARROW NAVIGATION */}
-      <AnimatePresence mode="wait">
-        {selectedIndex !== null && (
-          <motion.div 
-            ref={lightboxRef}
-            role="dialog"
-            aria-modal="true"
-            aria-label={`Photo: ${photos[selectedIndex].caption}`}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={() => setSelectedIndex(null)}
-            className="fixed inset-0 z-[100] bg-[#090c10]/98 flex items-center justify-center p-6 md:p-20"
-          >
-            <motion.div 
-              key={selectedIndex}
-              initial={{ scale: 0.9, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.9, opacity: 0 }}
-              transition={{ duration: 0.25 }}
-              className="relative max-w-7xl w-full h-full flex items-center justify-center"
-              onClick={(e) => e.stopPropagation()}
-            >
-              <img loading="lazy" decoding="async" 
-                src={photos[selectedIndex].src}
-                alt={photos[selectedIndex].caption} 
-                className="max-w-full max-h-full object-contain rounded-lg"
-              />
-
-              {/* Close */}
-              <button 
-                aria-label="Close photo"
-                onClick={() => setSelectedIndex(null)}
-                className="absolute top-0 right-0 -translate-y-12 md:translate-y-0 md:translate-x-12 w-12 h-12 rounded-full bg-raised hover:bg-raised flex items-center justify-center transition-colors border border-line"
-              >
-                <X size={24} className="text-foreground" />
-              </button>
-
-              {/* Previous arrow */}
-              <button
-                aria-label="Previous photo"
-                onClick={(e) => { e.stopPropagation(); setSelectedIndex((selectedIndex - 1 + photos.length) % photos.length); }}
-                className="absolute left-2 md:-left-16 top-1/2 -translate-y-1/2 w-12 h-12 rounded-full bg-raised hover:bg-raised border border-line flex items-center justify-center transition-colors"
-              >
-                <ChevronLeft size={24} className="text-foreground" />
-              </button>
-
-              {/* Next arrow */}
-              <button
-                aria-label="Next photo"
-                onClick={(e) => { e.stopPropagation(); setSelectedIndex((selectedIndex + 1) % photos.length); }}
-                className="absolute right-2 md:-right-16 top-1/2 -translate-y-1/2 w-12 h-12 rounded-full bg-raised hover:bg-raised border border-line flex items-center justify-center transition-colors"
-              >
-                <ChevronRight size={24} className="text-foreground" />
-              </button>
-
-              {/* Counter */}
-              <div className="absolute bottom-2 md:-bottom-12 left-1/2 -translate-x-1/2 px-4 py-2 rounded-lg bg-raised border border-line text-xs font-mono text-secondary">
-                {selectedIndex + 1} / {photos.length}
-              </div>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      <PhotoLightbox photos={photos} index={selectedIndex} onChange={setSelectedIndex} />
     </main>
   );
 }
