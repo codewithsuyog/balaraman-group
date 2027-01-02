@@ -1,93 +1,65 @@
-.stage {
-  position: relative;
-  display: block;
-}
-/* The finished logo is the normal state. The scene exists only while the hero has [data-intro] and motion is allowed. */
-.scene,
-.large {
+/* Without [data-intro] on the hero nothing here applies. See LogoIntro.tsx for the stages. */
+.overlay {
   display: none;
 }
-
-@media (prefers-reduced-motion: no-preference) {
-  /* The logo forms large in the middle of the hero, then glides to its place; the title waits for it */
-  .hero[data-intro] .stage {
-    pointer-events: none;
-    animation: settle 0.8s 2.9s cubic-bezier(0.6, 0, 0.2, 1) both;
-  }
-  .hero[data-intro] :global(.enter) {
-    animation-delay: calc(3.2s + var(--i, 0) * 90ms);
-  }
-  .hero[data-intro] button:global(.enter) {
-    animation: none;
-  }
-  .hero[data-intro] .scene,
-  .hero[data-intro] .large {
-    display: block;
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-  }
-  .hero[data-intro] .scene {
-    overflow: visible;
-    animation: leave 0.4s 2.5s ease-out forwards;
-  }
-  /* Sharp version for the large size; fetched only when the intro plays. The small logo takes over at the end. */
-  .hero[data-intro] .large {
-    background: url('/images/lab-logo-hex-960.webp') center / 100% 100% no-repeat;
-    animation: appear 0.6s 2.05s var(--ease) both, leave 0.2s 3.7s forwards;
-  }
-  .hero[data-intro] .logo {
-    animation: appear 0.6s 2.05s var(--ease) both;
-  }
-  .h2,
-  .co2 {
-    animation: drift 1.6s cubic-bezier(0.3, 0.25, 0.3, 1) both;
-  }
-  .co2 > * {
-    animation: absorb 0.5s 2s ease-in forwards;
-  }
-  .bond {
-    stroke: #d6dade;
-    animation: stretch 0.55s 1.5s var(--ease) both;
-  }
-  .atom {
-    animation: part 0.55s 1.5s var(--ease) both;
-  }
-  .side {
-    stroke-dasharray: 1;
-    animation: close 0.4s 1.85s ease-out both;
-  }
+.hero[data-intro] .overlay {
+  display: block;
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+}
+.hero[data-intro='done'] .overlay {
+  display: none;
+}
+.canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: min(100%, 100svh);
+}
+.skip {
+  position: absolute;
+  right: 1.5rem;
+  top: calc(min(100%, 100svh) - 4.25rem);
+  height: 2.75rem;
+  padding: 0 1rem;
+  border-radius: 0.5rem;
+  background: rgb(0 0 0 / 0.6);
+  color: #fff;
+  font-size: 0.875rem;
+}
+.skip:hover {
+  background: rgb(0 0 0 / 0.8);
 }
 
-@keyframes settle {
-  from { transform: translate(var(--dx), var(--dy)) scale(var(--big)); }
+/* The title waits for the logo. 0.01, not 0: see the note on load-time fades in globals.css. */
+.hero[data-intro='wait'] :global(.enter),
+.hero[data-intro='play'] :global(.enter) {
+  animation: none;
+  opacity: 0.01;
 }
-@keyframes drift {
-  from { transform: translate(var(--x0), var(--y0)) rotate(var(--r0)) scale(1.5); }
-  to { transform: translate(var(--x), var(--y)) rotate(var(--r)) scale(1); }
+.hero[data-intro] button:global(.enter) {
+  animation: none;
+  opacity: 1;
 }
-/* The H-H bond grows until its two atoms sit on neighbouring corners */
-@keyframes stretch {
-  from { transform: scaleX(20); }
-  to { transform: scaleX(79); stroke: var(--bond); }
+.hero[data-intro='wait'] [data-logo],
+.hero[data-intro='play'] [data-logo],
+.hero[data-intro='land'] [data-logo] {
+  opacity: 0.01;
 }
-@keyframes part {
-  from { transform: translateX(calc(var(--side) * 20px)); }
-  to { transform: translateX(calc(var(--side) * 79px)); }
+
+/* Green liquid until the first frame. If the film cannot start within 3 seconds, show the normal hero. */
+.hero[data-intro='wait'] .overlay {
+  background: linear-gradient(90deg, #4f8f34, #74ae38 34%, #2c6c40 75%, #154b40);
+  animation: give-up 0s 3s forwards;
 }
-/* Opacity too: a round line cap would show as a dot before the line starts */
-@keyframes close {
-  from { stroke-dashoffset: 1; opacity: 0; }
-  10% { opacity: 1; }
-  to { stroke-dashoffset: 0; }
+.hero[data-intro='wait'] :global(.enter),
+.hero[data-intro='wait'] [data-logo] {
+  animation: show 0s 3s forwards;
 }
-@keyframes absorb {
-  to { transform: scale(0.2); opacity: 0; }
+@keyframes give-up {
+  to { visibility: hidden; }
 }
-@keyframes appear {
-  from { opacity: 0; transform: scale(0.9); }
-}
-@keyframes leave {
-  to { opacity: 0; visibility: hidden; }
+@keyframes show {
+  to { opacity: 1; }
 }
