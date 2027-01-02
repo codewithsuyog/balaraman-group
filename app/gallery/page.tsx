@@ -1,8 +1,9 @@
 'use client';
 import React from 'react';
-import { PageHeader, pageMain } from '@/components/ui';
+import { PageHeader, chipClass, pageMain } from '@/components/ui';
+import { PhotoAlbum } from '@/components/PhotoAlbum';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowLeft, ArrowRight, X, Maximize2, ChevronLeft, ChevronRight } from 'lucide-react';
+import { ArrowLeft, ArrowRight, X, Maximize2, ChevronLeft, ChevronRight, BookOpen, LayoutGrid } from 'lucide-react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { gallery as photos } from '../data';
@@ -49,6 +50,7 @@ const GalleryCard = ({ src, caption, index, onOpen }: { src: string, caption: st
 };
 
 export default function GalleryPage() {
+  const [view, setView] = React.useState<'album' | 'grid'>('album');
   const [selectedIndex, setSelectedIndex] = React.useState<number | null>(null);
   const lightboxRef = useDialogFocus<HTMLDivElement>(selectedIndex !== null);
 
@@ -68,20 +70,23 @@ export default function GalleryPage() {
   return (
     <main id="main" className={pageMain}>
       <div className="max-w-7xl mx-auto">
-        <div className="mb-12 flex flex-col md:flex-row md:items-end justify-between gap-8">
+        <div className="mb-8 flex flex-col md:flex-row md:items-end justify-between gap-8">
           <PageHeader
             title="Gallery"
             className="mb-0"
             intro="Milestones, celebrations and everyday life in Raman's Research Lab."
           />
-          <div className="px-6 py-3 rounded-lg border border-line bg-surface text-xs font-mono text-foreground h-max">
-            {photos.length} photos
+          <div role="group" aria-label="Show the photos as" className="flex gap-2">
+            <button type="button" aria-pressed={view === 'album'} onClick={() => setView('album')} className={`${chipClass(view === 'album')} gap-2 px-4 py-2.5 text-sm`}><BookOpen size={16} aria-hidden="true" />Album</button>
+            <button type="button" aria-pressed={view === 'grid'} onClick={() => setView('grid')} className={`${chipClass(view === 'grid')} gap-2 px-4 py-2.5 text-sm`}><LayoutGrid size={16} aria-hidden="true" />Grid</button>
           </div>
         </div>
 
-        <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6">
-          {photos.map((p, i) => <GalleryCard key={p.src} src={p.src} caption={p.caption} index={i} onOpen={setSelectedIndex} />)}
-        </div>
+        {view === 'album' ? <PhotoAlbum photos={photos} onOpen={setSelectedIndex} /> : (
+          <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6">
+            {photos.map((p, i) => <GalleryCard key={p.src} src={p.src} caption={p.caption} index={i} onOpen={setSelectedIndex} />)}
+          </div>
+        )}
       </div>
 
       {/* LIGHTBOX WITH ARROW NAVIGATION */}
