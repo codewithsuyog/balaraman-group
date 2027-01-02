@@ -20,6 +20,10 @@ export type Shot = {
 
 const MAX_SHADOWS = 24;
 
+// Colours of the liquid, in linear light: deepest shade, mist in the middle, glow in the upper left corner, light beams,
+// and the light from behind that draws the edges of the molecules
+export const LIQUID_COLOURS = { DEEP: [0.0022, 0.006, 0.0165], MIST: [0.005, 0.017, 0.045], CORNER: [0.03, 0.085, 0.17], BEAM: [0.03, 0.085, 0.18], RIM: [0.2, 0.46, 0.95] };
+
 // The liquid. p is measured from the middle of the scene in screen heights, y down. Linear light.
 const LIQUID = `
 uniform vec2 uCentre; uniform float uUnit, uTime, uLight, uDaylight; uniform vec2 uTube;
@@ -38,10 +42,10 @@ vec3 liquid(vec2 at) {
   vec2 p = (at - uCentre) / uUnit;
   float mist = cloud(p * 2.3 + vec2(uTime * 0.05, -uTime * 0.04)) * 0.6 + cloud(p * 5.1 - vec2(uTime * 0.07, 0.0)) * 0.4;
   float d = length(p - vec2(-0.95, -1.05));
-  vec3 c = vec3(0.0018, 0.0115, 0.0092);
-  c += vec3(0.003, 0.025, 0.017) * exp(-dot(p, p) * 2.1) * (0.55 + 0.9 * mist) * (0.35 + 0.65 * uLight);
-  c += vec3(0.036, 0.11, 0.04) * exp(-d * 2.0) * (0.5 + mist) * uLight;
-  c += vec3(0.030, 0.118, 0.052) * beams(p) * (0.55 + 0.9 * mist);
+  vec3 c = DEEP;
+  c += MIST * exp(-dot(p, p) * 2.1) * (0.55 + 0.9 * mist) * (0.35 + 0.65 * uLight);
+  c += CORNER * exp(-d * 2.0) * (0.5 + mist) * uLight;
+  c += BEAM * beams(p) * (0.55 + 0.9 * mist);
   float u = clamp((at.x - uTube.x) / (uTube.y - uTube.x), 0.0, 1.0);
   vec3 day = mix(mix(vec3(0.10, 0.27, 0.035), vec3(0.20, 0.46, 0.045), smoothstep(0.0, 0.3, u)), vec3(0.012, 0.095, 0.05), smoothstep(0.3, 1.0, u));
   return mix(c, day, uDaylight);
@@ -64,8 +68,8 @@ vec3 studio(vec3 r) {
   vec2 w = vec2(dot(r, side), dot(r, up)) / f;
   float window = step(0.01, dot(r, KEY)) * smoothstep(0.50, 0.36, abs(w.x)) * smoothstep(0.38, 0.26, abs(w.y));
   float strip = smoothstep(0.55, 0.9, dot(r, normalize(vec3(0.86, 0.1, -0.35))));
-  vec3 room = mix(vec3(0.006, 0.03, 0.02), vec3(0.05, 0.16, 0.08), smoothstep(0.6, -0.8, r.y));
-  return room + vec3(3.0, 2.85, 2.5) * window + vec3(0.35, 1.0, 0.55) * strip;
+  vec3 room = mix(RIM * 0.04, RIM * 0.26, smoothstep(0.6, -0.8, r.y));
+  return room + vec3(3.0, 2.85, 2.5) * window + RIM * 1.6 * strip;
 }
 void main() {
   vec3 n = normalize(vNormal);
@@ -73,8 +77,8 @@ void main() {
   float facing = clamp(n.z, 0.0, 1.0), edge = pow(1.0 - facing, 4.0);
   if (vKind > 2.5) { // bubble: the liquid seen upside down through it, a bright edge and a highlight
     vec2 through = vSelf.xy - n.xy * vSelf.w * 5.0;
-    c = liquid(through) * 1.15 + vec3(0.30, 0.62, 0.34) * pow(1.0 - facing, 2.6) * (0.35 + 0.65 * uLight) + studio(reflect(vec3(0, 0, -1), n)) * (0.03 + 0.25 * edge);
-    c += vec3(0.5, 0.85, 0.45) * smoothstep(0.75, 1.0, dot(n, -KEY * vec3(1, 1, -1))) * 0.35;
+    c = liquid(through) * 1.15 + mix(RIM, vec3(0.5), 0.3) * pow(1.0 - facing, 2.6) * (0.35 + 0.65 * uLight) + studio(reflect(vec3(0, 0, -1), n)) * (0.03 + 0.25 * edge);
+    c += mix(RIM, vec3(1.0), 0.4) * smoothstep(0.75, 1.0, dot(n, -KEY * vec3(1, 1, -1))) * 0.35;
   } else if (vKind > 1.5) {
     c = albedo * (0.4 + 2.2 * uLight);
   } else {
@@ -89,13 +93,13 @@ void main() {
       open *= 1.0 - clamp(dot(n, -o) / sqrt(dd), 0.0, 1.0) * min(1.0, s.w * s.w / dd) * 0.95;
     }
     float d = max(0.0, (dot(n, KEY) + 0.12) / 1.12) * mix(0.08, 1.0, shadow);
-    vec3 fill = mix(vec3(0.015, 0.05, 0.03), vec3(0.13, 0.24, 0.15), 0.5 - 0.5 * n.y) * open;
+    vec3 fill = mix(RIM * 0.08, mix(RIM * 0.38, vec3(0.17), 0.4), 0.5 - 0.5 * n.y) * open;
     float lamp = 0.3 + 0.7 * uLight;
     vec3 shine = studio(reflect(vec3(0.0, 0.0, -1.0), n)) * mix(0.35, 1.0, shadow) * mix(0.3, 1.0, open);
     if (vKind > 0.5) c = albedo * (shine * 1.1 + d * 0.3 * lamp + fill * 0.8) + shine * edge * 0.4;
     else c = albedo * (vec3(1.0, 0.93, 0.82) * d * 1.55 * lamp + fill * 1.3) + shine * (0.04 + 0.4 * edge) * lamp;
     // Green light from behind draws a bright line along the edge
-    c += vec3(0.16, 0.62, 0.30) * pow(1.0 - facing, 3.0) * smoothstep(-0.5, 0.8, n.x * 0.8 + n.y * 0.25) * (0.25 + 0.75 * open) * lamp;
+    c += RIM * pow(1.0 - facing, 3.0) * smoothstep(-0.5, 0.8, n.x * 0.8 + n.y * 0.25) * (0.25 + 0.75 * open) * lamp;
     vec3 g = vec3(uGlow.xy, vPlace.z * 0.5) - vPlace;
     c += albedo * vec3(1.0, 0.82, 0.42) * uGlow.w * 1.1 * exp(-dot(g.xy, g.xy) / (uGlow.z * uGlow.z * 1.6)) * open;
   }
@@ -176,7 +180,7 @@ void main() {
   if (uOn.x > 0.5) { vec2 o = 1.0 / vec2(textureSize(uBlurred, 0)); // four reads, so the spiral leaves no dots
     vec4 b = (texture(uBlurred, vUv + o * vec2(0.9, 0.4)) + texture(uBlurred, vUv + o * vec2(-0.4, 0.9)) + texture(uBlurred, vUv - o * vec2(0.9, 0.4)) + texture(uBlurred, vUv + o * vec2(0.4, -0.9))) * 0.25; c = mix(c, b.rgb, b.a); }
   vec2 p = (at - uCentre) / uUnit;
-  c += vec3(0.20, 0.50, 0.19) * beams(p) * 0.035 * (1.0 - uDaylight); // light in front of things too
+  c += BEAM * beams(p) * 0.15 * (1.0 - uDaylight); // light in front of things too
   if (uOn.y > 0.5) c += texture(uBright, vUv).rgb * 0.4;
   vec2 g = (at - uGlow.xy) / uGlow.z;
   c += vec3(1.0, 0.80, 0.40) * uGlow.w * (0.07 * exp(-dot(g, g) * 1.4) + 0.16 * exp(-dot(g, g) * 9.0));
@@ -197,11 +201,12 @@ export function createMoleculeRenderer(width: number, height: number, scale: num
   const deep = !!gl.getExtension('EXT_color_buffer_float') || !!gl.getExtension('EXT_color_buffer_half_float');
   const FORMAT = deep ? gl.RGBA16F : gl.RGBA8;
 
+  const colours = Object.entries(LIQUID_COLOURS).map(([name, rgb]) => `#define ${name} vec3(${rgb.map((n) => n.toFixed(5))})\n`).join('');
   const program = (vertex: string, fragment: string) => {
     const p = gl.createProgram()!;
     for (const [type, source] of [[gl.VERTEX_SHADER, vertex], [gl.FRAGMENT_SHADER, fragment]] as const) {
       const shader = gl.createShader(type)!;
-      gl.shaderSource(shader, source); gl.compileShader(shader); gl.attachShader(p, shader);
+      gl.shaderSource(shader, source.replace('es\n', `es\n${colours}`)); gl.compileShader(shader); gl.attachShader(p, shader);
       if (process.env.NODE_ENV !== 'production' && !gl.getShaderParameter(shader, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(shader));
     }
     gl.linkProgram(p);

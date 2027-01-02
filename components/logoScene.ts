@@ -3,7 +3,7 @@
 // between metal and nitrogen, the hydride goes to carbon and the N-H proton to oxygen, and the catalyst is free again.
 // The camera then pulls back through the glass until the whole logo shows, and the logo glides to its place.
 // Shapes use typical bond lengths and angles in angstroms; this is an illustration, not a calculated pathway.
-import { createMoleculeRenderer, KIND, type Ball, type Stick } from './moleculeRenderer';
+import { createMoleculeRenderer, KIND, LIQUID_COLOURS, type Ball, type Stick } from './moleculeRenderer';
 
 type Vec = [number, number, number];
 type Atom = { el: string; p: Vec };
@@ -263,7 +263,7 @@ export function playLogoScene(canvas: HTMLCanvasElement, place: DOMRect, on: { f
       }
       for (const s of specks) {
         const q = project([s.at[0] + Math.sin(slow * 0.5 + s.phase) * 0.4, s.at[1] + slow * 0.16, s.at[2]], DRIFT);
-        balls.push({ x: q.x, y: q.y, z: q.z, r: Math.max(0.7, s.r * unit * q.near), colour: [0.72, 0.95, 0.6], haze: 0.1, kind: KIND.speck });
+        balls.push({ x: q.x, y: q.y, z: q.z, r: Math.max(0.7, s.r * unit * q.near), colour: LIQUID_COLOURS.RIM.map((n) => 0.55 + n * 0.45), haze: 0.1, kind: KIND.speck });
       }
     }
 
