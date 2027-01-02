@@ -1,36 +1,40 @@
 // The home page intro film, drawn on a canvas (loaded only when it plays).
-// Inside the logo's test tube: H2 splits on a metal catalyst and adds to CO2, giving formic acid (CO2 + H2 -> HCOOH).
+// Inside the logo's test tube a pincer catalyst adds H2 to CO2 and gives formic acid (CO2 + H2 -> HCOOH): H2 splits
+// between metal and nitrogen, the hydride goes to carbon and the N-H proton to oxygen, and the catalyst is free again.
 // The camera then pulls back through the glass until the whole logo shows, and the logo glides to its place.
-// Atom positions are real bond lengths and angles in angstroms; the movement between them is only drawn.
+// Shapes use typical bond lengths and angles in angstroms; this is an illustration, not a calculated pathway.
+import { createMoleculeRenderer, type Ball, type Stick } from './moleculeRenderer';
 
 type Vec = [number, number, number];
 type Atom = { el: string; p: Vec; a?: number };
 type Bond = { i: number; j: number; order?: number; a?: number };
 type Molecule = { atoms: Atom[]; bonds: Bond[] };
 
-const LOGO = { w: 277, h: 320, src: '/images/lab-logo-hex-1330.webp' };
+const LOGO = { w: 277, h: 320, src: '/images/lab-logo-hex-2304.webp' };
 // The test tube in the logo, in logo units (traced from the artwork)
 const TUBE = { left: 108.1, right: 128.8, top: 100.2, bottom: 200.3, lipLeft: 104.5, lipRight: 132.5, liquidLeft: 109.4, liquidRight: 128.1, liquidTop: 135.5, liquidBottom: 199.3 };
 const START = { x: (TUBE.liquidLeft + TUBE.liquidRight) / 2, y: 172 };
 // Seconds: pull back, hold the large logo, glide to its place
-const PULL = 2.7, HOLD = 4.4, GLIDE = 4.85, END = 5.65;
+const PULL = 3.5, HOLD = 5.3, GLIDE = 5.7, END = 6.5;
 
-const RADIUS: Record<string, number> = { H: 0.3, C: 0.44, O: 0.42, M: 0.62, L: 0.24 };
-const COLOURS: Record<string, [string, string, string]> = {
-  H: ['#ffffff', '#dfe4e6', '#7f8a90'],
-  C: ['#8d959b', '#2b3035', '#07090b'],
-  O: ['#ffb3a3', '#d93a24', '#6b1208'],
-  M: ['#dcecff', '#2f6fc0', '#0a2a5c'],
-  L: ['#eaf2fb', '#8fa9c4', '#3c5470'],
+const rgb = (hex: string) => [1, 3, 5].map((n) => parseInt(hex.slice(n, n + 2), 16) / 255);
+const ELEMENTS: Record<string, { r: number; colour: number[] }> = {
+  H: { r: 0.27, colour: rgb('#eef1f0') },
+  C: { r: 0.4, colour: rgb('#3a3f45') },
+  O: { r: 0.39, colour: rgb('#d8301f') },
+  N: { r: 0.39, colour: rgb('#3560d8') },
+  P: { r: 0.48, colour: rgb('#e8862a') },
+  M: { r: 0.66, colour: rgb('#8f6fc4') },
 };
+const STICK = { r: 0.105, colour: rgb('#c3c9c8') };
+// Colour of distant things on the left and right of the liquid
+const HAZE = [rgb('#5d9a38'), rgb('#1f5c42')];
 
 const clamp = (v: number) => Math.min(1, Math.max(0, v));
-const ease = (v: number) => { const x = clamp(v); return x * x * (3 - 2 * x); };
+const ease = (v: number) => { const x = clamp(v); return x * x * x * (x * (x * 6 - 15) + 10); };
 const span = (t: number, from: number, to: number) => ease((t - from) / (to - from));
 const mix = (a: number, b: number, k: number) => a + (b - a) * k;
 const mixVec = (a: Vec, b: Vec, k: number): Vec => [mix(a[0], b[0], k), mix(a[1], b[1], k), mix(a[2], b[2], k)];
-// From a to b by way of c
-const arc = (a: Vec, c: Vec, b: Vec, k: number) => mixVec(mixVec(a, c, k), mixVec(c, b, k), k);
 const add = (a: Vec, b: Vec): Vec => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
 
 const molecule = (atoms: [string, number, number, number][], bonds: [number, number, number?][]): Molecule => ({
@@ -53,53 +57,65 @@ const DRIFTING: Molecule[] = [
   molecule([['C', 0, 0, 0], ['O', -0.69, 0.98, 0], ['O', 1.34, 0, 0], ['H', -0.39, -1.02, 0], ['H', 1.61, 0.93, 0]], [[0, 1, 2], [0, 2], [0, 3], [2, 4]]),
 ];
 
-// The reaction in the middle at time t. Hydride goes to carbon and proton to oxygen; the catalyst leaves unchanged.
+// PNP pincer complex seen from the side: metal and nitrogen in the plane of the screen, the phosphorus arms in depth
+const CATALYST = molecule(
+  [
+    ['M', 0, 0, 0], ['N', 2.1, 0, 0], ['P', 0.35, 0, 2.25], ['P', 0.35, 0, -2.25],
+    ['C', 2.85, 0.1, 1.25], ['C', 2.15, -0.1, 2.5], ['C', 2.85, 0.1, -1.25], ['C', 2.15, -0.1, -2.5],
+    ['C', -0.35, 1.15, 3.5], ['C', -0.35, -1.15, 3.5], ['C', -0.35, 1.15, -3.5], ['C', -0.35, -1.15, -3.5],
+    ['C', -0.05, -1.82, 0], ['O', -0.08, -2.97, 0], ['C', -1.84, 0, 0], ['O', -2.99, 0, 0],
+  ],
+  [[0, 1], [0, 2], [0, 3], [1, 4], [4, 5], [5, 2], [1, 6], [6, 7], [7, 3], [2, 8], [2, 9], [3, 10], [3, 11], [0, 12], [12, 13, 3], [0, 14], [14, 15, 3]],
+);
+
+// The reaction in the middle at time t
 function reaction(t: number): Molecule {
-  const arrive = span(t, 0, 1);
-  const split = span(t, 0.85, 1.25);
-  const transfer = span(t, 1.3, 2);
-  const leave = span(t, 1.9, 2.7);
-  const co2 = mixVec([-4.2, 2.6, -1], [0, 0, 0], arrive);
-  const metal = add(mixVec([1.2, -6, 1], [0.6, -2.6, 0], arrive), [leave * 1.5, -leave * 4.5, leave]);
-  const h2 = mixVec([6, 0.8, 1.5], add(metal, [0.25, 1.45, 0]), arrive);
-  const ha = mixVec(add(h2, [-0.37, 0, 0]), add(metal, [-0.85, 1.3, 0]), split);
-  const hb = mixVec(add(h2, [0.37, 0, 0]), add(metal, [1.25, 1, 0]), split);
-  const c = co2;
-  const o1 = add(co2, mixVec([-1.16, 0, 0], [-0.69, 0.98, 0], transfer));
-  const o2 = add(co2, mixVec([1.16, 0, 0], [1.34, 0, 0], transfer));
-  const held = 1 - clamp(transfer * 1.8 - 0.3);
+  const split = span(t, 0.9, 1.65), transfer = span(t, 1.75, 2.6), part = span(t, 2.45, 3.9);
+  const metal: Vec = [-0.4, -2.95 - part * 7, -part * 3];
+  const breathe = Math.sin(t * 2.2) * 0.04;
+  // H2 comes down between metal and nitrogen, opens, and its two atoms settle on them
+  const above: Vec = mixVec([3.4, 4.6, 2.2], [0.65, -1.15, 0], span(t, -0.5, 1.15));
+  const tilt = mix(1.1, 0, span(t, 0, 1.1));
+  const offset: Vec = [0.37 * Math.cos(tilt), 0.37 * Math.sin(tilt), 0];
+  const hydride = mixVec(mixVec(add(above, [-offset[0], -offset[1], 0]), [-0.4, -1.35, 0], split), [-0.39, -1.02, 0], transfer);
+  const proton = mixVec(mixVec(add(above, offset), [1.8, -1.97, 0], split), [1.61, -0.93, 0], transfer);
+  // CO2 arrives over them and bends as it takes the hydrogens
+  const c = mixVec([-5.4, 2.9, -1.5], [0, 0.35 * (1 - transfer) + breathe, 0], span(t, -0.3, 1.8));
+  const roll = mix(0.5, 0, span(t, 0, 1.8));
+  const o1 = add(c, mixVec([-1.16 * Math.cos(roll), 1.16 * Math.sin(roll), 0], [-0.69, 0.98, 0], transfer));
+  const o2 = add(c, mixVec([1.16 * Math.cos(roll), -1.16 * Math.sin(roll), 0], [1.34, 0, 0], transfer));
+  // Afterwards the O-H turns about the C-O bond to its usual side
+  const turn = span(t, 2.7, 3.5) * Math.PI;
+  const settled: Vec = [proton[0], proton[1] * Math.cos(turn), -proton[1] * Math.sin(turn)];
+  const old = 1 - clamp((transfer - 0.15) * 1.8), fresh = clamp((transfer - 0.25) * 1.5);
   return {
     atoms: [
-      { el: 'C', p: c }, { el: 'O', p: o1 }, { el: 'O', p: o2 },
-      { el: 'H', p: transfer ? mixVec([-0.25, -1.3, 0], [-0.39, -1.02, 0], transfer) : ha },
-      { el: 'H', p: transfer ? arc([1.85, -1.6, 0], [2.9, -0.2, 0.5], [1.61, 0.93, 0], transfer) : hb },
-      { el: 'M', p: metal },
-      ...([[-1.5, -0.5, 0.9], [1.5, -0.6, 0.9], [0.1, -0.7, -1.7], [0, -1.75, 0.2]] as Vec[]).map((v): Atom => ({ el: 'L', p: add(metal, v) })),
+      { el: 'C', p: c }, { el: 'O', p: o1 }, { el: 'O', p: o2 }, { el: 'H', p: hydride }, { el: 'H', p: settled },
+      ...CATALYST.atoms.map(({ el, p }) => ({ el, p: add(p, metal) })),
     ],
     bonds: [
-      { i: 0, j: 1, order: 2 },
-      { i: 0, j: 2, order: 2 - transfer },
-      { i: 3, j: 4, a: 1 - split },
-      { i: 5, j: 3, a: split * held }, { i: 5, j: 4, a: split * (1 - clamp(transfer * 4)) },
-      { i: 0, j: 3, a: clamp(transfer * 2 - 0.5) }, { i: 2, j: 4, a: clamp(transfer * 3 - 1.3) },
-      ...[6, 7, 8, 9].map((j) => ({ i: 5, j })),
+      { i: 0, j: 1, order: 2 }, { i: 0, j: 2, order: 2 - transfer },
+      { i: 3, j: 4, a: 1 - clamp(split * 1.6) },
+      { i: 5, j: 3, a: clamp(split * 1.6 - 0.6) * old }, { i: 6, j: 4, a: clamp(split * 1.6 - 0.6) * old },
+      { i: 0, j: 3, a: fresh }, { i: 2, j: 4, a: fresh },
+      ...CATALYST.bonds.map((b) => ({ ...b, i: b.i + 5, j: b.j + 5 })),
     ],
   };
 }
 
-function ball(el: string) {
+/** A soft round bubble, drawn once and reused */
+function bubblePicture() {
   const c = document.createElement('canvas');
-  c.width = c.height = 160;
+  c.width = c.height = 128;
   const g = c.getContext('2d')!;
-  const [light, base, dark] = COLOURS[el];
-  const body = g.createRadialGradient(56, 50, 4, 80, 80, 79);
-  body.addColorStop(0, light); body.addColorStop(0.45, base); body.addColorStop(1, dark);
-  g.fillStyle = body;
-  g.beginPath(); g.arc(80, 80, 79, 0, 7); g.fill();
-  const shine = g.createRadialGradient(54, 46, 0, 54, 46, 26);
-  shine.addColorStop(0, 'rgba(255,255,255,0.9)'); shine.addColorStop(1, 'rgba(255,255,255,0)');
-  g.fillStyle = shine;
-  g.beginPath(); g.arc(54, 46, 26, 0, 7); g.fill();
+  const film = g.createRadialGradient(64, 64, 30, 64, 64, 62);
+  film.addColorStop(0, 'rgba(230,255,200,0.02)'); film.addColorStop(0.78, 'rgba(225,255,190,0.1)'); film.addColorStop(0.95, 'rgba(240,255,215,0.5)'); film.addColorStop(1, 'rgba(240,255,215,0)');
+  g.fillStyle = film; g.fillRect(0, 0, 128, 128);
+  for (const [x, y, r, a] of [[42, 38, 15, 0.85], [88, 92, 20, 0.22]]) {
+    const shine = g.createRadialGradient(x, y, 0, x, y, r);
+    shine.addColorStop(0, `rgba(255,255,255,${a})`); shine.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = shine; g.fillRect(x - r, y - r, r * 2, r * 2);
+  }
   return c;
 }
 
@@ -113,7 +129,11 @@ export function playLogoScene(canvas: HTMLCanvasElement, place: DOMRect, on: { f
   canvas.width = Math.round(W * dpr);
   canvas.height = Math.round(H * dpr);
 
-  const balls = Object.fromEntries(Object.keys(COLOURS).map((el) => [el, ball(el)]));
+  const renderer = createMoleculeRenderer(W, H, dpr);
+  if (!renderer) { on.end(); return () => {}; }
+  const bubble = bubblePicture();
+  // Small canvases that soften what is out of focus: drawn small, shown large
+  const soft = [0, 1].map(() => document.createElement('canvas'));
   const logo = new Image();
   logo.src = LOGO.src;
 
@@ -123,73 +143,80 @@ export function playLogoScene(canvas: HTMLCanvasElement, place: DOMRect, on: { f
   const zoom2 = place.width / LOGO.w;
   const middle = { x: W / 2, y: H * 0.53 };
   const end = { x: place.left - box.left + place.width / 2, y: place.top - box.top + place.height / 2 };
-  const angstrom = Math.min(W * 0.15, H * 0.135); // size of the reaction on screen
+  const angstrom = Math.min(W * 0.125, H * 0.098); // size of the reaction on screen
 
-  // Molecules drifting through the whole liquid, far ones first. Fixed seed: the film is the same every time.
-  let seed = 7;
+  // Molecules drifting through the whole liquid. Fixed seed: the film is the same every time.
+  let seed = 11;
   const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   const liquidHeight = (TUBE.liquidBottom - TUBE.liquidTop) * zoom0;
-  const columns = W > 700 ? 5 : 3, cell = { w: (W * 1.15) / columns, h: H / 3 };
+  const surface = (TUBE.liquidTop - START.y) * zoom0;
+  const columns = W > 700 ? 6 : 4, cell = { w: (W * 1.2) / columns, h: H / 4 };
   const drifting = Array.from({ length: columns * Math.ceil(liquidHeight / cell.h) }, (_, n) => {
-    const x = ((n % columns) + 0.15 + random() * 0.7 - columns / 2) * cell.w;
-    const y = (TUBE.liquidTop - START.y) * zoom0 + (Math.floor(n / columns) + 0.15 + random() * 0.7) * cell.h;
-    const central = Math.abs(x) < angstrom * 4.6 && Math.abs(y) < H * 0.55;
+    const x = ((n % columns) + 0.1 + random() * 0.8 - columns / 2) * cell.w;
+    const y = surface + (Math.floor(n / columns) + 0.1 + random() * 0.8) * cell.h;
+    const central = Math.abs(x) < angstrom * 5.2 && Math.abs(y) < H * 0.6;
     return {
       shape: DRIFTING[Math.floor(random() * DRIFTING.length)],
       x, y,
-      depth: central ? random() * 0.1 : random(), // only faint, far ones behind the reaction
+      depth: central ? random() * 0.3 : random(), // 0 far, 1 near; only far ones behind the reaction
       angle: [random() * 6, random() * 6, random() * 6] as Vec,
-      spin: [(random() - 0.5) * 1.4, (random() - 0.5) * 1.4, (random() - 0.5) * 0.7] as Vec,
-      dx: (random() - 0.5) * 50,
-      dy: -12 - random() * 34,
+      spin: [(random() - 0.5) * 0.9, (random() - 0.5) * 0.9, (random() - 0.5) * 0.5] as Vec,
+      dx: (random() - 0.5) * 36,
+      dy: -8 - random() * 22,
     };
-  }).sort((a, b) => a.depth - b.depth);
-  const bubbles = Array.from({ length: 46 }, () => ({ x: (random() - 0.5) * W, y: (TUBE.liquidTop - START.y) * zoom0 + random() * liquidHeight, r: 3 + random() ** 3 * 26, up: 40 + random() * 90 }));
+  });
+  // A few very close to the lens, out of focus, framing the picture
+  const close = ([[-0.56, 0.42, 3], [0.57, -0.4, 4], [0.5, 0.56, 5]] as const).map(([x, y, shape], n) => ({
+    shape: DRIFTING[shape], x: x * W, y: y * H, angle: [n * 2, n + 1, n * 3] as Vec, spin: [0.25, -0.3, 0.1] as Vec,
+  }));
+  const bubbles = Array.from({ length: 60 }, () => ({ x: (random() - 0.5) * W, y: surface + random() * liquidHeight, r: 2 + random() ** 3 * 17, up: 30 + random() * 70, sway: random() * 6 }));
 
-  const draw = (m: Molecule, cx: number, cy: number, size: number, angle: Vec, alpha: number) => {
-    const [sx, cxr, sy, cyr, sz, cz] = [Math.sin(angle[0]), Math.cos(angle[0]), Math.sin(angle[1]), Math.cos(angle[1]), Math.sin(angle[2]), Math.cos(angle[2])];
+  // Turns a molecule and adds its balls and sticks to the lists
+  const put = (balls: Ball[], sticks: Stick[], m: Molecule, cx: number, cy: number, cz: number, size: number, angle: Vec, haze: number) => {
+    const [sx, cxr, sy, cyr, sz, cz0] = [Math.sin(angle[0]), Math.cos(angle[0]), Math.sin(angle[1]), Math.cos(angle[1]), Math.sin(angle[2]), Math.cos(angle[2])];
     const points = m.atoms.map(({ p: [x, y, z] }) => {
-      const x1 = x * cz - y * sz, y1 = x * sz + y * cz;
-      const y2 = y1 * cxr - z * sx, z1 = y1 * sx + z * cxr;
-      const x2 = x1 * cyr + z1 * sy, z2 = z1 * cyr - x1 * sy;
-      const near = 9 / (9 - z2); // perspective
-      return { x: cx + x2 * size * near, y: cy - y2 * size * near, z: z2, near };
+      const x1 = x * cz0 - y * sz, y1 = x * sz + y * cz0;
+      const x2 = x1 * cyr + z * sy, z1 = z * cyr - x1 * sy;
+      const y2 = y1 * cxr - z1 * sx, z2 = y1 * sx + z1 * cxr;
+      const near = 14 / (14 - z2); // perspective
+      return { x: cx + x2 * size * near, y: cy - y2 * size * near, z: cz + z2 * size, near };
     });
-    const parts: { z: number; paint: () => void }[] = [];
     m.atoms.forEach((a, n) => {
-      const q = points[n], r = RADIUS[a.el] * size * q.near;
-      parts.push({ z: q.z, paint: () => ctx.drawImage(balls[a.el], q.x - r, q.y - r, r * 2, r * 2) });
+      const q = points[n], { r, colour } = ELEMENTS[a.el];
+      balls.push({ x: q.x, y: q.y, z: q.z, r: r * size * q.near, colour, haze });
     });
     for (const { i, j, order = 1, a = 1 } of m.bonds) {
-      if (a <= 0) continue;
-      // Cut the bond where it enters each ball, in 3D, so its end never shows on top of the atom
-      const from = points[i], to = points[j];
-      const long = Math.hypot(...m.atoms[i].p.map((v, n) => v - m.atoms[j].p[n])) || 1;
-      const ki = Math.min(0.45, (RADIUS[m.atoms[i].el] * 0.86) / long), kj = Math.min(0.45, (RADIUS[m.atoms[j].el] * 0.86) / long);
-      const p = { x: mix(from.x, to.x, ki), y: mix(from.y, to.y, ki), z: mix(from.z, to.z, ki) };
-      const q = { x: mix(to.x, from.x, kj), y: mix(to.y, from.y, kj), z: mix(to.z, from.z, kj) };
+      if (a <= 0.02) continue;
+      const p = points[i], q = points[j];
       const length = Math.hypot(q.x - p.x, q.y - p.y) || 1;
       const nx = -(q.y - p.y) / length, ny = (q.x - p.x) / length;
-      parts.push({ z: (p.z + q.z) / 2 - 0.01, paint: () => {
-        ctx.globalAlpha = alpha * a;
-        const second = order - 1; // 0 single, 1 double
-        const lines = second > 0.02 ? [[1, 1], [-1, second]] : [[0, 1]];
-        for (const [side, strength] of lines) {
-          const gap = side * 0.13 * second * size;
-          const wide = mix(0.17, 0.12, second) * size;
-          ctx.globalAlpha = alpha * a * strength;
-          for (const [colour, width, shift] of [['#59636a', wide, 0], ['#e3e8ea', wide * 0.5, -wide * 0.14]] as const) {
-            ctx.strokeStyle = colour; ctx.lineWidth = width;
-            ctx.beginPath();
-            ctx.moveTo(p.x + nx * gap, p.y + ny * gap + shift); ctx.lineTo(q.x + nx * gap, q.y + ny * gap + shift);
-            ctx.stroke();
-          }
-        }
-        ctx.globalAlpha = alpha;
-      } });
+      const r = STICK.r * size * ((p.near + q.near) / 2);
+      const stick = (shift: number, width: number) => sticks.push({
+        a: [p.x + nx * shift * size, p.y + ny * shift * size, p.z], b: [q.x + nx * shift * size, q.y + ny * shift * size, q.z], r: r * width, colour: STICK.colour, haze,
+      });
+      if (order > 2) { stick(-0.2, 0.55); stick(0, 0.55); stick(0.2, 0.55); continue; }
+      const second = order - 1; // 0 single, 1 double
+      stick(0.15 * second, mix(1, 0.72, second) * a);
+      if (second > 0.03) stick(-0.15 * second, 0.72 * second * a);
     }
+  };
+  // Renders a list and lays it on the film. blur 1 is sharp; larger values are softer.
+  const lay = (balls: Ball[], sticks: Stick[], blur: number, alpha: number) => {
+    if (!balls.length || alpha <= 0) return;
+    const { w, h } = renderer.render(balls, sticks, HAZE, blur);
     ctx.globalAlpha = alpha;
-    parts.sort((a, b) => a.z - b.z).forEach((part) => part.paint());
+    ctx.imageSmoothingQuality = 'high';
+    if (blur < 1.5) ctx.drawImage(renderer.canvas, 0, renderer.canvas.height - h, w, h, 0, 0, W, H);
+    else {
+      const [one, two] = soft;
+      one.width = w; one.height = h; two.width = w; two.height = h;
+      one.getContext('2d')!.drawImage(renderer.canvas, 0, renderer.canvas.height - h, w, h, 0, 0, w, h);
+      // Average of nine shifted copies, so the enlargement is smooth and not blocky
+      const g = two.getContext('2d')!;
+      let n = 0;
+      for (const dx of [-1, 0, 1]) for (const dy of [-1, 0, 1]) { n++; g.globalAlpha = 1 / n; g.globalCompositeOperation = n === 1 ? 'copy' : 'source-over'; g.drawImage(one, dx, dy); }
+      ctx.drawImage(two, 0, 0, w, h, 0, 0, W, H);
+    }
     ctx.globalAlpha = 1;
   };
 
@@ -218,7 +245,7 @@ export function playLogoScene(canvas: HTMLCanvasElement, place: DOMRect, on: { f
     }
 
     // The living test tube, fading into the one printed in the logo as it gets small
-    const alive = clamp((zoom / zoom1 - 1.5) / 3);
+    const alive = clamp((zoom / zoom1 - 1.4) / 2.6);
     if (!alive) return;
     ctx.save();
     ctx.globalAlpha = alive;
@@ -233,73 +260,92 @@ export function playLogoScene(canvas: HTMLCanvasElement, place: DOMRect, on: { f
       ctx.lineTo(X(TUBE.lipLeft + 1.5), Y(TUBE.top));
       ctx.quadraticCurveTo(X(TUBE.lipLeft - 1), Y(TUBE.top + 4), X(TUBE.left), Y(TUBE.top + 5));
       ctx.closePath();
-      ctx.fillStyle = '#ffffff'; ctx.fill();
-      ctx.strokeStyle = '#1d2f63'; ctx.lineWidth = Math.max(1, 0.32 * zoom); ctx.stroke();
+      const glass = ctx.createLinearGradient(X(TUBE.left), 0, X(TUBE.right), 0);
+      glass.addColorStop(0, '#c9d6e4'); glass.addColorStop(0.07, '#f4f8fb'); glass.addColorStop(0.5, '#ffffff'); glass.addColorStop(0.93, '#eef3f8'); glass.addColorStop(1, '#b9c8d9');
+      ctx.fillStyle = glass; ctx.fill();
+      ctx.strokeStyle = '#1d2f63'; ctx.lineWidth = Math.max(1, 0.3 * zoom); ctx.stroke();
     }
 
     // Liquid, with a moving surface. Everything inside is cut to its shape.
     const rl = ((TUBE.liquidRight - TUBE.liquidLeft) / 2) * zoom;
     ctx.beginPath();
-    for (let n = 0; n <= 24; n++) {
-      const x = mix(TUBE.liquidLeft, TUBE.liquidRight, n / 24);
-      ctx.lineTo(X(x), Y(TUBE.liquidTop + Math.sin(n / 3.6 + t * 3) * 1.8));
+    for (let n = 0; n <= 40; n++) {
+      const x = mix(TUBE.liquidLeft, TUBE.liquidRight, n / 40);
+      ctx.lineTo(X(x), Y(TUBE.liquidTop + Math.sin(n / 6.2 + t * 2.4) * 1.5));
     }
     ctx.lineTo(X(TUBE.liquidRight), Y(TUBE.liquidBottom) - rl);
     ctx.arc(X(TUBE.liquidRight) - rl, Y(TUBE.liquidBottom) - rl, rl, 0, Math.PI);
     ctx.closePath();
     const green = ctx.createLinearGradient(X(TUBE.liquidLeft), 0, X(TUBE.liquidRight), 0);
-    green.addColorStop(0, '#4f8f34'); green.addColorStop(0.18, '#69a636'); green.addColorStop(0.34, '#74ae38'); green.addColorStop(0.52, '#52933a'); green.addColorStop(0.75, '#2c6c40'); green.addColorStop(1, '#154b40');
+    ['#3f7d33', '#528f35', '#5f9c38', '#5c9739', '#4a853b', '#35703d', '#24593f', '#17463c'].forEach((colour, n) => green.addColorStop(n / 7, colour));
     ctx.fillStyle = green;
     ctx.fill();
     ctx.clip();
-    // Light behind the reaction, darker towards the edges
-    const reach = Math.max(W, H) * 0.62 * (zoom / zoom0);
-    const light = ctx.createRadialGradient(X(START.x), Y(START.y), 0, X(START.x), Y(START.y), reach);
-    light.addColorStop(0, 'rgba(206,240,130,0.5)'); light.addColorStop(0.5, 'rgba(120,180,70,0.1)'); light.addColorStop(1, 'rgba(6,40,34,0.5)');
-    ctx.fillStyle = light;
-    ctx.globalAlpha = alive * (1 - pull);
-    ctx.fillRect(0, 0, W, H);
-    ctx.globalAlpha = alive;
-
+    // Inside the tube: light falling from the upper left, deep green at the edges
     const f = zoom / zoom0;
     const cx = X(START.x), cy = Y(START.y);
-    const crowd = () => {
-      for (const m of drifting) {
-        const x = cx + (m.x + m.dx * t) * f, y = cy + (m.y + m.dy * t) * f;
-        const size = angstrom * mix(0.26, 0.9, m.depth) * f;
-        const reach = size * 3.5;
-        if (size < 0.25 || x < -reach || x > W + reach || y < -reach || y > H + reach) continue;
-        draw(m.shape, x, y, size, [m.angle[0] + m.spin[0] * t, m.angle[1] + m.spin[1] * t, m.angle[2] + m.spin[2] * t], alive * mix(0.3, 1, m.depth));
-      }
+    const inside = alive * (1 - pull);
+    const wash = (x: number, y: number, radius: number, stops: [number, string][]) => {
+      const g = ctx.createRadialGradient(x, y, 0, x, y, radius);
+      stops.forEach(([at0, colour]) => g.addColorStop(at0, colour));
+      ctx.globalAlpha = inside; ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
     };
-    for (const b of bubbles) {
-      const x = cx + b.x * f, y = cy + (b.y - b.up * t) * f, r = b.r * f;
-      if (r < 0.3 || y < -r || y > H + r) continue;
-      ctx.globalAlpha = alive * 0.4;
-      ctx.strokeStyle = '#eaffd0'; ctx.lineWidth = Math.max(0.5, r * 0.09);
-      ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.stroke();
-      ctx.beginPath(); ctx.arc(x, y, r * 0.68, 3.5, 4.5); ctx.stroke();
+    const reach = Math.hypot(W, H) * 0.62 * f;
+    wash(cx, cy, reach, [[0, 'rgba(4,34,26,0)'], [0.35, 'rgba(4,34,26,0.14)'], [0.65, 'rgba(4,34,26,0.42)'], [1, 'rgba(3,26,22,0.82)']]);
+    wash(cx - W * 0.2 * f, cy - H * 0.34 * f, reach * 1.05, [[0, 'rgba(214,246,140,0.6)'], [0.25, 'rgba(190,232,112,0.32)'], [0.6, 'rgba(150,205,90,0.08)'], [1, 'rgba(150,205,90,0)']]);
+
+    // Slow camera: a gentle push in, and near things move more than far ones
+    const push = 1 + 0.07 * span(t, 0, PULL);
+    const pan = (Math.min(t, PULL + 1) - 1.5) * 16;
+    const layers = [0, 1].map(() => ({ balls: [] as Ball[], sticks: [] as Stick[] }));
+    for (const m of drifting) {
+      const parallax = mix(0.3, 1.5, m.depth);
+      const x = cx + ((m.x + m.dx * t) * push - pan * parallax) * f, y = cy + (m.y + m.dy * t) * push * f;
+      const size = angstrom * mix(0.2, 0.72, m.depth) * f, margin = size * 3.5;
+      if (size < 0.3 || x < -margin || x > W + margin || y < -margin || y > H + margin) continue;
+      const layer = layers[m.depth < 0.42 ? 0 : 1];
+      put(layer.balls, layer.sticks, m.shape, x, y, -2500 + m.depth * 1200, size, [m.angle[0] + m.spin[0] * t, m.angle[1] + m.spin[1] * t, m.angle[2] + m.spin[2] * t], mix(0.78, 0.12, m.depth));
     }
-    crowd();
-    // Once formed, formic acid moves to the middle and turns
-    const formed = span(t, 1.9, 2.8);
-    draw(reaction(t), cx - formed * 0.5 * angstrom * f, cy - mix(0.95, 0.1, formed) * angstrom * f, angstrom * mix(1, 1.45, formed) * f,
-      [-0.25, -0.55 + t * 0.35, mix(0, 0.15, formed)], alive);
+    lay(layers[0].balls, layers[0].sticks, Math.max(1, Math.min(5, W / 150) * f * dpr), alive);
+
+    for (const b of bubbles) {
+      const x = cx + (b.x + Math.sin(t * 1.6 + b.sway) * 7 - pan * 0.8) * f, y = cy + (b.y - b.up * t) * f, size = b.r * f;
+      if (size < 0.4 || y < -size || y > H + size) continue;
+      ctx.globalAlpha = alive * 0.8;
+      ctx.drawImage(bubble, x - size, y - size, size * 2, size * 2);
+    }
+    ctx.globalAlpha = 1;
+
+    // The reaction, in focus. Once formed, formic acid comes forward and turns slowly.
+    const formed = span(t, 2.5, 3.7);
+    put(layers[1].balls, layers[1].sticks, reaction(t), cx - mix(0.35, 0.5, formed) * angstrom * f, cy - mix(1.75, 0, formed) * angstrom * f, 0, angstrom * push * mix(1, 1.7, formed) * f,
+      [mix(0.3, 0.2, formed), -0.62 + t * 0.14, mix(0.04, 0.12, formed)], 0);
+    lay(layers[1].balls, layers[1].sticks, 1, alive);
+
+    if (f > 0.5) {
+      const lens = { balls: [] as Ball[], sticks: [] as Stick[] };
+      for (const m of close) put(lens.balls, lens.sticks, m.shape, cx + (m.x - pan * 3.2) * push * f, cy + (m.y - t * 14) * f, 0, angstrom * 1.35 * f, [m.angle[0] + m.spin[0] * t, m.angle[1] + m.spin[1] * t, m.angle[2] + m.spin[2] * t], 0.35);
+      lay(lens.balls, lens.sticks, Math.min(15, W / 62) * dpr, clamp((f - 0.5) * 4) * 0.9);
+    }
     ctx.restore();
   };
 
-  let t = 0, last = 0, landed = false, started = false;
+  let t = 0, last = 0, frames = 0, began = 0, landed = false;
+  const finish = () => { renderer.dispose(); on.end(); };
   let raf = requestAnimationFrame(function tick(now) {
     // A slow or hidden tab pauses the film instead of skipping it
     if (last) t += Math.min(0.05, (now - last) / 1000);
+    // Too slow to look good (under about 15 frames a second): show the page instead
+    if (++frames === 20 && now - began > 1300 && !document.hidden) return finish();
+    if (frames === 1) began = now;
     last = now;
     // Wait inside the tube until the logo picture has arrived
-    if (t > PULL && !logo.naturalWidth) { if (logo.complete) return on.end(); t = PULL; }
+    if (t > PULL && !logo.naturalWidth) { if (logo.complete) return finish(); t = PULL; }
     frame(Math.min(t, END));
-    if (!started) { started = true; on.firstFrame(); }
+    if (frames === 1) on.firstFrame();
     if (!landed && t > GLIDE + 0.55) { landed = true; on.landing(); }
-    if (t >= END) return on.end();
+    if (t >= END) return finish();
     raf = requestAnimationFrame(tick);
   });
-  return () => cancelAnimationFrame(raf);
+  return () => { cancelAnimationFrame(raf); renderer.dispose(); };
 }
