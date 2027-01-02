@@ -59,6 +59,8 @@ const mistakes = {
   'commas in citations': [(s) => s('content/pi.json', { jobTitle: 'P', department: 'C', citations: '10,500', hIndex: 50 }), /plain number without commas/],
   'bad news date': [(s) => s('content/news/n.json', { date: 'October', type: 'News', title: 'T', text: 'X' }), /year and month/],
   'broken link': [(s) => s('content/resources.json', [{ id: 'a', title: 'NMR', items: [{ title: 'X', url: 'www.x.com' }] }]), /not a full web address/],
+  'link without a section': [(s) => s('content/resources.json', [{ id: 'a', category: 'Analysis', title: 'NMR', items: [{ title: 'X', url: 'https://x.com' }] }]), /NMR, "X": choose a Section/],
+  'too many links ticked Most used': [(s) => s('content/resources.json', [{ id: 'a', category: 'Analysis', title: 'NMR', items: Array.from({ length: 9 }, (_, i) => ({ title: `L${i}`, url: `https://x.com/${i}`, section: 'How to', popular: true })) }]), /9 links are ticked "Most used"/],
 };
 for (const [name, [change, message]] of Object.entries(mistakes)) {
   test(`stops on: ${name}`, async () => {
@@ -69,6 +71,13 @@ for (const [name, [change, message]] of Object.entries(mistakes)) {
     assert.equal(r.team, false, 'nothing may be written');
   });
 }
+
+test('the link sections are the same in the form, the check and the page', () => {
+  const list = (file, re) => readFileSync(file, 'utf8').match(re)[1].split(',').map((v) => v.trim().replace(/'/g, ''));
+  const page = list('app/resources.ts', /linkSections = \[(.+?)\]/);
+  assert.deepEqual(list('.pages.yml', /name: section,.+?values: \[(.+?)\]/), page);
+  assert.deepEqual(list(script, /linkSections = \[(.+?)\]/), page);
+});
 
 test('the forms offer exactly the research themes and people groups the site knows', () => {
   const forms = readFileSync('.pages.yml', 'utf8');

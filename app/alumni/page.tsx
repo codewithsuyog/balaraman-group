@@ -1,8 +1,8 @@
 'use client';
 
+import { Figures } from '@/components/Figures';
 import { PageHeader, cardHover, pageMain } from '@/components/ui';
-import Link from 'next/link';
-import { ArrowLeft, GraduationCap, Briefcase, BookOpen, Beaker } from 'lucide-react';
+import { GraduationCap, Briefcase, BookOpen, Beaker } from 'lucide-react';
 import { team, type Person as TeamMember } from '../data';
 
 
@@ -32,14 +32,18 @@ export default function AlumniPage() {
       <div className="max-w-7xl mx-auto">
         
         {/* Header */}
-        <Link href="/team" className="inline-flex items-center gap-1.5 py-2 text-sm text-secondary hover:text-foreground mb-4 transition-colors"><ArrowLeft size={14} aria-hidden="true" /> Back to People
-        </Link>
         <PageHeader
           title="Alumni"
           intro="Doctoral scholars, postdoctoral fellows, Master's and undergraduate students, and project fellows who completed their research at Raman's Research Lab."
         />
 
         <div className="space-y-14">
+          <Figures
+            id="numbers"
+            title="Trained in the lab"
+            items={[['Ph.D. completed', team.alumniPhd.length], ['Postdoctoral fellows', team.alumniPostdoc.length], ['M.Sc. thesis students', team.alumniMsc.length], ['Project fellows', team.alumniProjectFellows.length], ['Semester and summer', team.alumniSemester.length]]}
+          />
+
           {/* Doctoral Alumni */}
           {team.alumniPhd && team.alumniPhd.length > 0 && (
             <div className="reveal">

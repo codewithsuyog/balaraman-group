@@ -142,6 +142,10 @@ patents.forEach((p, i) => {
 const resources = read('resources.json') ?? [];
 for (const g of resources) need('resources.json', g, { id: 'Short name', category: 'Category', title: 'Title' }, `${g.title}: `);
 for (const g of resources) for (const item of g.items ?? []) { need('resources.json', item, { title: 'Title', url: 'Link' }, `${g.title}: `); link('resources.json', item.url, `${g.title}, "${item.title}"`); }
+const linkSections = ['Start here', 'How to', 'Fix a problem', 'Tables and tools', 'Papers and reviews']; // same list in app/resources.ts and .pages.yml
+for (const g of resources) for (const item of g.items ?? []) if (!linkSections.includes(item.section)) bad('resources.json', `${g.title}, "${item.title}": choose a Section (${linkSections.join(', ')})`);
+const popular = resources.flatMap((g) => g.items ?? []).filter((i) => i.popular === true).length;
+if (popular > 8) bad('resources.json', `${popular} links are ticked "Most used"; 8 is the most that fit. Untick some.`);
 
 const lab = read('lab.json') ?? {};
 for (const o of lab.openings ?? []) { need('lab.json', o, { title: 'Position' }, 'openings: '); link('lab.json', o.link, `opening "${o.title}"`); }
@@ -169,9 +173,12 @@ const stats = {
   publications: papers.length, citations: Number(pi.citations), hIndex: Number(pi.hIndex),
   // Counts granted numbers only; one entry can list two patents separated by ";"
   grantedUSPatents: patents.filter((p) => p.type === 'US patent').reduce((n, p) => n + p.number.split(';').length, 0),
-  phdCompleted: team.alumniPhd.length, phdPursuing: team.currentPhd.length, currentPostdocs: team.postdocs.length,
-  mscAlumni: team.alumniMsc.length, formerProjectFellows: team.alumniProjectFellows.length,
 };
+// Shape of each gallery photo (width divided by height), so the album can size it before it loads. Orientation 5 to 8 = lying on its side.
+for (const g of gallery) {
+  const { width, height, orientation } = await sharp(`public${g.src}`).metadata();
+  g.ratio = Number((orientation >= 5 ? height / width : width / height).toFixed(3));
+}
 const OUT = 'app/generated';
 rmSync(OUT, { recursive: true, force: true });
 mkdirSync(OUT, { recursive: true });

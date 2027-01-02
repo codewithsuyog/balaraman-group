@@ -1,0 +1,72 @@
+/* Without [data-intro] on the hero nothing here applies. See LogoIntro.tsx for the stages. */
+.overlay {
+  display: none;
+}
+.hero[data-intro] .overlay {
+  display: block;
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+}
+.hero[data-intro='done'] .overlay {
+  display: none;
+}
+.canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: min(100%, 100svh);
+}
+.skip {
+  position: absolute;
+  right: 1.5rem;
+  top: calc(min(100%, 100svh) - 4.25rem);
+  height: 2.75rem;
+  padding: 0 1rem;
+  border: 1px solid rgb(255 255 255 / 0.35);
+  border-radius: 999px;
+  background: rgb(6 16 34 / 0.72);
+  color: #fff;
+  font-size: 0.875rem;
+}
+.skip:hover {
+  background: rgb(6 16 34 / 0.92);
+}
+
+/* The title waits for the logo. 0.01, not 0: see the note on load-time fades in globals.css. */
+.hero[data-intro='wait'] :global(.enter),
+.hero[data-intro='play'] :global(.enter) {
+  animation: none;
+  opacity: 0.01;
+}
+.hero[data-intro] button:global(.enter) {
+  animation: none;
+  opacity: 1;
+}
+.hero[data-intro='wait'] [data-logo],
+.hero[data-intro='play'] [data-logo],
+.hero[data-intro='land'] [data-logo] {
+  opacity: 0.01;
+}
+
+/* After the film the title and the line under it rise one after the other. */
+.hero[data-intro='land'] :global(.enter),
+.hero[data-intro='done'] :global(.enter) {
+  animation-delay: calc((var(--i, 0) - 1) * 220ms);
+}
+
+/* Dark blue until the first frame. If the film cannot start within 3 seconds, show the normal hero. */
+.hero[data-intro='wait'] .overlay {
+  background: #050d1c;
+  animation: give-up 0s 3s forwards;
+}
+.hero[data-intro='wait'] :global(.enter),
+.hero[data-intro='wait'] [data-logo] {
+  animation: show 0s 3s forwards;
+}
+@keyframes give-up {
+  to { visibility: hidden; }
+}
+@keyframes show {
+  to { opacity: 1; }
+}

@@ -55,7 +55,7 @@ export const guides: Record<string, Guide> = {
     summary: 'Confirms structure and purity. A clean, dilute sample gives sharp spectra.',
     steps: [
       '5–10 mg (¹H) or 20–50 mg (¹³C) in 0.6 mL deuterated solvent.',
-      'Filter through cotton if anything is undissolved.',
+      'Not fully dissolved? Sonicate, or warm gently below the solvent’s boiling point.',
       'Reference to residual solvent (CDCl₃: 7.26 / 77.16 ppm).',
       'Report δ (multiplicity, J in Hz, integration).',
     ],

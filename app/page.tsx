@@ -5,15 +5,17 @@ import { motion, AnimatePresence } from 'framer-motion';
 import Link from 'next/link';
 import Image from 'next/image';
 import { ArrowRight, ChevronDown, X } from 'lucide-react';
-import { piStats, news } from './data';
+import { gallery, piStats, news } from './data';
 import { researchThemes } from './research-themes';
 import { ResearchThemeArt } from '@/components/ResearchThemeArt';
+import { introHero, LogoIntro } from '@/components/LogoIntro';
 import { NewsImages } from '@/components/NewsImages';
 import { cardHover } from '@/components/ui';
 import { featuredPublications as publications } from './publications_featured';
 import ChemText from '../components/ChemText';
 import { useDialogFocus } from '@/components/useDialogFocus';
-import FramerCarouselThumbnails from '@/components/ui/framer-thumbnails';
+import { PhotoAlbum } from '@/components/PhotoAlbum';
+import { PhotoLightbox } from '@/components/PhotoLightbox';
 
 
 
@@ -79,6 +81,7 @@ const FeaturedPublication = ({ pub }: { pub: PubData }) => {
 
 export default function Home() {
   const [logoModalOpen, setLogoModalOpen] = useState(false);
+  const [photo, setPhoto] = useState<number | null>(null);
   const logoDialogRef = useDialogFocus<HTMLDivElement>(logoModalOpen);
 
   useEffect(() => {
@@ -103,7 +106,7 @@ export default function Home() {
   return (
     <main id="main" className="flex flex-col items-center w-full overflow-x-clip bg-background">{/* clip, not hidden: hidden would make this a scroll container and break scroll-driven reveals */}
       {/* 1. HERO: the group photo full-bleed, the RAMAN wordmark behind the title */}
-      <section id="home" className="relative w-full min-h-[100svh] flex items-center justify-center overflow-hidden px-6">
+      <section id="home" suppressHydrationWarning className={`${introHero} relative w-full min-h-[100svh] flex items-center justify-center overflow-hidden px-6`}>
         <Image
           src={heroImage}
           alt="Dr. Ekambaram Balaraman with the members of Raman's Research Lab on the IISER Tirupati campus"
@@ -138,6 +141,7 @@ export default function Home() {
               alt=""
               width={282}
               height={320}
+              data-logo=""
               className="w-full h-auto drop-shadow-[0_8px_24px_rgba(0,0,0,0.35)]"
             />
           </button>
@@ -158,6 +162,7 @@ export default function Home() {
         >
           <ChevronDown size={20} aria-hidden="true" />
         </a>
+        <LogoIntro />
       </section>
 
       {/* 3. RESEARCH SECTION */}
@@ -244,7 +249,7 @@ export default function Home() {
               All photos <ArrowRight size={16} />
             </Link>
           </div>
-          <div className="reveal"><FramerCarouselThumbnails /></div>
+          <PhotoAlbum photos={gallery} onOpen={setPhoto} />
         </div>
       </section>
 
@@ -260,6 +265,8 @@ export default function Home() {
           </Link>
         </div>
       </section>
+
+      <PhotoLightbox photos={gallery} index={photo} onChange={setPhoto} />
 
       {/* LAB EMBLEM DIALOG */}
       <AnimatePresence>

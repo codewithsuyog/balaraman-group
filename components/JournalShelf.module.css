@@ -1,0 +1,155 @@
+/* Bound volumes on a shelf, drawn with gradients only (no pictures).
+   Each book sets --c (cloth colour), --w and --h. The colours are the same in light and dark mode. */
+.scroller {
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--muted) transparent;
+  padding-top: 1.75rem; /* room for a book that is pulled up */
+}
+.case {
+  width: max-content;
+  min-width: 100%;
+}
+.row {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  padding: 0 1rem;
+}
+.slot {
+  flex: 1 0 var(--w);
+  max-width: calc(var(--w) * 1.35);
+}
+
+.book {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  height: var(--h);
+  padding: 1.25rem 0 0.75rem;
+  color: #f6e3b4;
+  border-radius: 50% 50% 2px 2px / 7px 7px 2px 2px;
+  background:
+    /* round spine: dark edges, soft light left of the middle */
+    linear-gradient(90deg, rgb(0 0 0 / 0.55), rgb(0 0 0 / 0.1) 12%, rgb(255 255 255 / 0.14) 30%, transparent 52%, rgb(0 0 0 / 0.22) 82%, rgb(0 0 0 / 0.6)),
+    /* cloth weave */
+    repeating-linear-gradient(0deg, rgb(255 255 255 / 0.035) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(90deg, rgb(0 0 0 / 0.06) 0 1px, transparent 1px 3px),
+    var(--c);
+  box-shadow: 0 1px 0 rgb(255 255 255 / 0.25) inset, 3px 0 6px -2px rgb(0 0 0 / 0.5);
+  transition: translate var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+}
+.book:hover,
+.book[aria-pressed='true'] {
+  translate: 0 -14px;
+  box-shadow: 0 1px 0 rgb(255 255 255 / 0.25) inset, 0 14px 16px -6px rgb(0 0 0 / 0.45);
+}
+
+/* Striped headband at the top of the spine */
+.book::before {
+  content: '';
+  position: absolute;
+  inset: 3px 12% auto;
+  height: 4px;
+  border-radius: 50% / 100% 100% 0 0;
+  background: repeating-linear-gradient(90deg, #f0e2bd 0 2px, #a8432f 2px 4px);
+  opacity: 0.85;
+}
+
+/* Raised band with a gold line above and below */
+.band {
+  flex: none;
+  width: 100%;
+  height: 13px;
+  border-block: 1px solid #d9b866;
+  background: linear-gradient(rgb(255 255 255 / 0.24), rgb(255 255 255 / 0.05) 40%, rgb(0 0 0 / 0.4));
+  background-clip: content-box;
+  padding-block: 2px;
+}
+
+.count {
+  flex: none;
+  padding: 0.3rem 0 0.4rem;
+  font-size: 0.75rem;
+  line-height: 1.15;
+  text-align: center;
+}
+.count b {
+  display: block;
+  font-family: var(--font-serif);
+  font-size: 1.25rem;
+  font-weight: 700;
+  font-variant-numeric: lining-nums;
+}
+
+.title {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  writing-mode: vertical-rl;
+  rotate: 180deg;
+  padding-block: 0.25rem;
+  font-family: var(--font-serif);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.15;
+  text-wrap: balance;
+  text-shadow: 0 -1px 1px rgb(0 0 0 / 0.55);
+}
+
+.mark {
+  flex: none;
+  width: 1.25rem;
+  margin-top: 0.5rem;
+  fill: none;
+  stroke: #d9b866;
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+
+/* Ribbon bookmark: hangs over the shelf from the book that is open */
+.ribbon {
+  position: absolute;
+  top: calc(100% - 2px);
+  left: 50%;
+  z-index: 1;
+  width: 14px;
+  height: 44px;
+  margin-left: -7px;
+  background: linear-gradient(90deg, #8f1d1d, #c93a32 45%, #8f1d1d);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 82%, 0 100%);
+}
+
+/* Round-bottom flask at the end of the shelf */
+.flask {
+  flex: none;
+  align-self: flex-end;
+  width: 5.5rem;
+  margin: 0 0.5rem 0 auto;
+  padding-left: 0.75rem;
+}
+
+.board {
+  position: relative;
+  height: 18px;
+  border-radius: 2px;
+  background:
+    linear-gradient(rgb(255 255 255 / 0.28), transparent 3px, transparent 12px, rgb(0 0 0 / 0.4)),
+    repeating-linear-gradient(91deg, rgb(0 0 0 / 0.1) 0 2px, transparent 2px 9px, rgb(255 255 255 / 0.05) 9px 11px, transparent 11px 23px),
+    linear-gradient(90deg, #6d4426, #8a5a34 30%, #7a4d2b 60%, #694023);
+  box-shadow: 0 10px 14px -8px rgb(0 0 0 / 0.5);
+  margin-bottom: 1.75rem;
+}
+/* Shade where the books stand */
+.board::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 5px;
+  background: linear-gradient(rgb(0 0 0 / 0.45), transparent);
+}
