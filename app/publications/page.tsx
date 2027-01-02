@@ -5,6 +5,7 @@ import { Search, X, ZoomIn } from 'lucide-react';
 import { publications } from '../publications_master';
 import { researchThemes } from '../research-themes';
 import ChemText from '../../components/ChemText';
+import JournalShelf from '@/components/JournalShelf';
 import { PatentList, patentRows } from '@/components/PatentList';
 import { PageHeader, chipClass, pageMain } from '@/components/ui';
 
@@ -90,36 +91,6 @@ function PublicationRow({ pub }: { pub: Pub }) {
   );
 }
 
-const SPINES = ['bg-accent-fill text-on-accent', 'bg-foreground text-background', 'bg-raised text-foreground'];
-
-// The journals we publish in most, as book spines: a thicker book means more papers. Click one to see its papers.
-function JournalShelf({ journals, active, onPick }: { journals: [string, number][]; active: string; onPick: (journal: string) => void }) {
-  return (
-    <section aria-labelledby="shelf-title" className="mb-10">
-      <h2 id="shelf-title" className="text-2xl text-foreground leading-tight mb-1">Journals we publish in most</h2>
-      <div className="overflow-x-auto no-scrollbar -mx-1 px-1">
-        <ul className="flex w-max min-w-full items-end gap-1 pt-5 border-b-4 border-[var(--secondary)]">
-          {journals.map(([name, papers], i) => (
-            <li key={name}>
-              <button
-                type="button"
-                onClick={() => onPick(active === name ? '' : name)}
-                aria-pressed={active === name}
-                aria-label={`${name}, ${papers} papers`}
-                style={{ width: `${3.2 + papers * 0.2}rem`, height: `${12 + (i % 3) * 0.5}rem` }}
-                className={`flex flex-col items-center justify-between gap-2 rounded-t-sm py-3 text-sm font-medium leading-tight transition-[translate] duration-(--dur) ease-(--ease) hover:-translate-y-2 ${SPINES[i % 3]} ${active === name ? '-translate-y-2 ring-2 ring-[var(--accent)] ring-offset-2 ring-offset-background' : ''}`}
-              >
-                <span className="min-h-0 flex-1 [writing-mode:vertical-rl] rotate-180 text-left flex items-center">{name}</span>
-                <span className="tabular-nums">{papers}</span>
-              </button>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </section>
-  );
-}
-
 export default function PublicationsPage() {
   const [stage, setStage] = useState<'independent' | 'early' | 'patents'>('independent');
   const [themeId, setThemeId] = useState(''); // '' = all themes; themes only cover the independent career
@@ -193,7 +164,7 @@ export default function PublicationsPage() {
         <PageHeader title="Publications" intro="Every paper and patent from Raman's Research Lab, newest first" className="mb-8" />
 
         {/* Filters */}
-        <div className="flex flex-col md:flex-row md:items-center gap-3 mb-4">
+        <div className="flex flex-col lg:flex-row lg:items-center gap-3 mb-8">
           <div className="flex flex-wrap gap-2" role="group" aria-label="Show">
             {([['independent', 'Independent career'], ['early', 'Doctoral and postdoctoral'], ['patents', `Patents (${patentRows.length})`]] as const).map(([key, label]) => (
               <button
@@ -206,7 +177,7 @@ export default function PublicationsPage() {
               </button>
             ))}
           </div>
-          <div className="relative md:ml-auto md:w-80">
+          <div className="relative lg:ml-auto lg:w-80">
             <label htmlFor="pub-search" className="sr-only">Search publications</label>
             <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted pointer-events-none" aria-hidden="true" />
             <input
@@ -219,6 +190,8 @@ export default function PublicationsPage() {
             />
           </div>
         </div>
+
+        {stage !== 'patents' && <JournalShelf journals={shelf} active={journal} onPick={pickJournal} />}
 
         <div className="mb-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
         <p className="text-sm text-muted" aria-live="polite">
@@ -252,8 +225,6 @@ export default function PublicationsPage() {
             ? <p className="text-secondary py-10">No patents match &ldquo;{query}&rdquo;.</p>
             : <div className="swap-in"><h2 className="sr-only">Patents</h2><PatentList rows={patentsShown} /></div>
         ) : (<>
-
-        <JournalShelf journals={shelf} active={journal} onPick={pickJournal} />
 
         {/* Jump to year, one line per decade */}
         {byYear.length > 1 && (
