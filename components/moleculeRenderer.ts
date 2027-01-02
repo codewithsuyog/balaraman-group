@@ -13,6 +13,7 @@ export type Shot = {
   time: number;
   light: number;            // 0 dark, 1 beams fully open
   daylight: number;         // 0 emerald, 1 the logo's own greens
+  bend: number;             // 0 flat, 1 seen through round glass
   tube: [number, number];   // left and right edge of the liquid on screen
   focus: number; aperture: number; // sharp distance (z) and how fast blur grows away from it
   glow: [number, number, number, number]; // x, y, size, strength
@@ -171,17 +172,20 @@ void main() {
 }`;
 const FINISH = `#version 300 es
 precision highp float;
-in vec2 vUv; uniform sampler2D uPicture, uBlurred, uBright; uniform vec2 uSize; uniform vec3 uOn; uniform vec4 uGlow;
+in vec2 vUv; uniform sampler2D uPicture, uBlurred, uBright; uniform vec2 uSize; uniform vec3 uOn; uniform vec4 uGlow; uniform float uBend;
 ${LIQUID}
 out vec4 outColour;
 void main() {
   vec2 at = vec2(vUv.x, 1.0 - vUv.y) * uSize;
-  vec3 c = texture(uPicture, vUv).rgb;
+  vec2 uv = vUv;
+  float halfTube = (uTube.y - uTube.x) * 0.5, u = clamp((at.x - uTube.x) / halfTube - 1.0, -1.0, 1.0);
+  uv.x = (uTube.x + (1.0 + u * mix(1.0, 0.84 + 0.16 * u * u * u * u, uBend)) * halfTube) / uSize.x; // round glass bends the picture at its walls
+  vec3 c = texture(uPicture, uv).rgb;
   if (uOn.x > 0.5) { vec2 o = 1.0 / vec2(textureSize(uBlurred, 0)); // four reads, so the spiral leaves no dots
-    vec4 b = (texture(uBlurred, vUv + o * vec2(0.9, 0.4)) + texture(uBlurred, vUv + o * vec2(-0.4, 0.9)) + texture(uBlurred, vUv - o * vec2(0.9, 0.4)) + texture(uBlurred, vUv + o * vec2(0.4, -0.9))) * 0.25; c = mix(c, b.rgb, b.a); }
+    vec4 b = (texture(uBlurred, uv + o * vec2(0.9, 0.4)) + texture(uBlurred, uv + o * vec2(-0.4, 0.9)) + texture(uBlurred, uv - o * vec2(0.9, 0.4)) + texture(uBlurred, uv + o * vec2(0.4, -0.9))) * 0.25; c = mix(c, b.rgb, b.a); }
   vec2 p = (at - uCentre) / uUnit;
   c += BEAM * beams(p) * 0.15 * (1.0 - uDaylight); // light in front of things too
-  if (uOn.y > 0.5) c += texture(uBright, vUv).rgb * 0.4;
+  if (uOn.y > 0.5) c += texture(uBright, uv).rgb * 0.4;
   vec2 g = (at - uGlow.xy) / uGlow.z;
   c += vec3(1.0, 0.80, 0.40) * uGlow.w * (0.07 * exp(-dot(g, g) * 1.4) + 0.16 * exp(-dot(g, g) * 9.0));
   c *= mix(1.0 - 0.55 * smoothstep(0.35, 1.25, length(p * vec2(0.8, 1.0))), 1.0, uDaylight);
@@ -198,7 +202,7 @@ export function createMoleculeRenderer(width: number, height: number, scale: num
   canvas.height = Math.round(height * scale);
   const gl = canvas.getContext('webgl2', { antialias: false, alpha: false, depth: false });
   if (!gl) return null;
-  const deep = !!gl.getExtension('EXT_color_buffer_float') || !!gl.getExtension('EXT_color_buffer_half_float');
+  const deep = !!gl.getExtension('EXT_color_buffer_float') || !!gl.getExtension('EXT_color_buffer_halfTubefloat');
   const FORMAT = deep ? gl.RGBA16F : gl.RGBA8;
 
   const colours = Object.entries(LIQUID_COLOURS).map(([name, rgb]) => `#define ${name} vec3(${rgb.map((n) => n.toFixed(5))})\n`).join('');
@@ -302,6 +306,7 @@ export function createMoleculeRenderer(width: number, height: number, scale: num
     gl.uniform1f(made.at('uTime'), shot.time);
     gl.uniform1f(made.at('uLight'), shot.light);
     gl.uniform1f(made.at('uDaylight'), shot.daylight);
+    gl.uniform1f(made.at('uBend'), shot.bend);
     gl.uniform2f(made.at('uTube'), ...shot.tube);
     gl.uniform2f(made.at('uFocus'), shot.focus, shot.aperture);
     gl.uniform4f(made.at('uGlow'), ...shot.glow);

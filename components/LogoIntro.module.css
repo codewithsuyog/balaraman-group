@@ -25,12 +25,12 @@
   padding: 0 1rem;
   border: 1px solid rgb(255 255 255 / 0.35);
   border-radius: 999px;
-  background: rgb(4 28 22 / 0.72);
+  background: rgb(6 16 34 / 0.72);
   color: #fff;
   font-size: 0.875rem;
 }
 .skip:hover {
-  background: rgb(4 28 22 / 0.92);
+  background: rgb(6 16 34 / 0.92);
 }
 
 /* The title waits for the logo. 0.01, not 0: see the note on load-time fades in globals.css. */
@@ -49,7 +49,13 @@
   opacity: 0.01;
 }
 
-/* Green liquid until the first frame. If the film cannot start within 3 seconds, show the normal hero. */
+/* After the film the title and the line under it rise one after the other. */
+.hero[data-intro='land'] :global(.enter),
+.hero[data-intro='done'] :global(.enter) {
+  animation-delay: calc((var(--i, 0) - 1) * 220ms);
+}
+
+/* Dark blue until the first frame. If the film cannot start within 3 seconds, show the normal hero. */
 .hero[data-intro='wait'] .overlay {
   background: #050d1c;
   animation: give-up 0s 3s forwards;

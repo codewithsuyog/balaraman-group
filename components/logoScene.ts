@@ -24,9 +24,15 @@ const TIME = {
   parting: [3.15, 4.7],     // catalyst sinks away
   turn: [3.3, 4.15],        // formic acid turns towards the camera
   pull: [4, 5.7],           // camera leaves the tube
+  lights: [4.3, 5.45],      // logo goes from night to full light
+  sharpen: [4.3, 5.2],      // and from blur into focus
+  gleam: [5.55, 6.2],       // a line of light passes across it
+  photo: [5.5, 6.8],        // group photo clears from the dark
   glide: [6.1, 7],          // logo goes to its place
 } as const;
 const PULL = TIME.pull[0], HOLD = TIME.pull[1], GLIDE = TIME.glide[0], END = TIME.glide[1];
+
+const NIGHT = '5, 13, 28'; // the dark around the logo; same colour as the waiting screen in LogoIntro.module.css
 
 const rgb = (hex: string) => [1, 3, 5].map((n) => parseInt(hex.slice(n, n + 2), 16) / 255);
 const ELEMENTS: Record<string, { r: number; colour: number[]; kind?: number }> = {
@@ -160,6 +166,7 @@ export function playLogoScene(canvas: HTMLCanvasElement, place: DOMRect, on: { f
 
   const renderer = createMoleculeRenderer(W, H, dpr);
   if (!renderer) { on.end(); return () => {}; }
+  const soft = document.createElement('canvas'), softCtx = soft.getContext('2d')!; // small copy of the logo, for the blur
   const logo = new Image();
   logo.src = LOGO.src;
 
@@ -273,7 +280,7 @@ export function playLogoScene(canvas: HTMLCanvasElement, place: DOMRect, on: { f
     renderer.render({
       balls, sticks, shadowing,
       centre: [cx, cy], scale: f, time: slow,
-      light: span(t, ...TIME.light), daylight: span(pull, 0.1, 0.75),
+      light: span(t, ...TIME.light), daylight: span(t, TIME.lights[0] - 0.1, TIME.lights[1] - 0.15), bend: clamp(pull * 6),
       tube: [X(TUBE.liquidLeft), X(TUBE.liquidRight)],
       focus: CAMERA.sharp(t) * unit, aperture: 0.052 / unit,
       glow: [spot.x, spot.y, 2.3 * unit, Math.exp(-(((t - peak) / 0.3) ** 2))],
@@ -293,24 +300,9 @@ export function playLogoScene(canvas: HTMLCanvasElement, place: DOMRect, on: { f
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, W, H);
 
-    // The logo itself; only the part on screen is drawn
-    if (pull > 0) {
-      const k = logo.naturalWidth / LOGO.w;
-      const x0 = Math.max(0, focus.x - at.x / zoom), y0 = Math.max(0, focus.y - at.y / zoom);
-      const x1 = Math.min(LOGO.w, focus.x + (W - at.x) / zoom), y1 = Math.min(LOGO.h, focus.y + (H - at.y) / zoom);
-      ctx.imageSmoothingQuality = 'high';
-      if (pull === 1) { ctx.shadowColor = 'rgba(0,0,0,0.35)'; ctx.shadowBlur = 24 * dpr; ctx.shadowOffsetY = 8 * dpr; }
-      ctx.drawImage(logo, x0 * k, y0 * k, (x1 - x0) * k, (y1 - y0) * k, X(x0), Y(y0), (x1 - x0) * zoom, (y1 - y0) * zoom);
-      ctx.shadowColor = 'transparent';
-    }
-
-    // The living test tube, fading into the one printed in the logo as it gets small
-    const alive = clamp((zoom / zoom1 - 1.4) / 2.6);
-    if (!alive) return;
-    ctx.save();
-    ctx.globalAlpha = alive;
-    const r = ((TUBE.right - TUBE.left) / 2) * zoom;
-    if (pull > 0) {
+    const alive = clamp((zoom / zoom1 - 1.4) / 2.6); // the living tube fades into the one printed in the logo as it gets small
+    const tube = () => {
+      const r = ((TUBE.right - TUBE.left) / 2) * zoom;
       ctx.beginPath();
       ctx.moveTo(X(TUBE.left), Y(TUBE.top + 5));
       ctx.lineTo(X(TUBE.left), Y(TUBE.bottom) - r);
@@ -320,25 +312,90 @@ export function playLogoScene(canvas: HTMLCanvasElement, place: DOMRect, on: { f
       ctx.lineTo(X(TUBE.lipLeft + 1.5), Y(TUBE.top));
       ctx.quadraticCurveTo(X(TUBE.lipLeft - 1), Y(TUBE.top + 4), X(TUBE.left), Y(TUBE.top + 5));
       ctx.closePath();
-      const glass = ctx.createLinearGradient(X(TUBE.left), 0, X(TUBE.right), 0);
-      glass.addColorStop(0, '#c9d6e4'); glass.addColorStop(0.07, '#f4f8fb'); glass.addColorStop(0.5, '#ffffff'); glass.addColorStop(0.93, '#eef3f8'); glass.addColorStop(1, '#b9c8d9');
-      ctx.fillStyle = glass; ctx.fill();
-      ctx.strokeStyle = '#1d2f63'; ctx.lineWidth = Math.max(1, 0.3 * zoom); ctx.stroke();
-    }
+    };
+    // Colour steps across the glass, from its left wall to its right
+    const across = (...stops: [number, string][]) => {
+      const fill = ctx.createLinearGradient(X(TUBE.left), 0, X(TUBE.right), 0);
+      for (const [at, colour] of stops) fill.addColorStop(at, colour);
+      return fill;
+    };
 
-    // Liquid, with a moving surface. Everything inside is cut to its shape.
-    const rl = ((TUBE.liquidRight - TUBE.liquidLeft) / 2) * zoom;
-    ctx.beginPath();
-    for (let n = 0; n <= 40; n++) {
-      const x = mix(TUBE.liquidLeft, TUBE.liquidRight, n / 40);
-      ctx.lineTo(X(x), Y(TUBE.liquidTop + Math.sin(n / 6.2 + t * 2.4) * 1.5));
+    if (pull > 0) {
+      // The logo; only the part on screen is drawn. Out of focus it goes through a small copy and comes back soft.
+      const k = logo.naturalWidth / LOGO.w, blur = 1 + 22 * (1 - span(t, ...TIME.sharpen));
+      const x0 = Math.max(0, focus.x - at.x / zoom), y0 = Math.max(0, focus.y - at.y / zoom);
+      const x1 = Math.min(LOGO.w, focus.x + (W - at.x) / zoom), y1 = Math.min(LOGO.h, focus.y + (H - at.y) / zoom);
+      const w = (x1 - x0) * zoom, h = (y1 - y0) * zoom;
+      ctx.imageSmoothingQuality = 'high';
+      if (blur > 1.05) {
+        const sw = Math.ceil((w * dpr) / blur), sh = Math.ceil((h * dpr) / blur);
+        soft.width = sw; soft.height = sh;
+        softCtx.imageSmoothingQuality = 'high';
+        softCtx.drawImage(logo, x0 * k, y0 * k, (x1 - x0) * k, (y1 - y0) * k, 0, 0, sw, sh);
+        ctx.drawImage(soft, 0, 0, sw, sh, X(x0), Y(y0), w, h);
+      } else {
+        ctx.shadowColor = `rgba(0, 0, 0, ${0.4 * clamp((pull - 0.97) / 0.03)})`; ctx.shadowBlur = 24 * dpr; ctx.shadowOffsetY = 8 * dpr;
+        ctx.drawImage(logo, x0 * k, y0 * k, (x1 - x0) * k, (y1 - y0) * k, X(x0), Y(y0), w, h);
+        ctx.shadowColor = 'transparent';
+      }
+      if (alive) {
+        ctx.globalAlpha = alive;
+        tube();
+        ctx.fillStyle = across([0, '#b9c8d9'], [0.05, '#f4f8fb'], [0.5, '#ffffff'], [0.95, '#eef3f8'], [1, '#a9bacd']); ctx.fill();
+        ctx.strokeStyle = '#1d2f63'; ctx.lineWidth = Math.max(1, 0.3 * zoom); ctx.stroke();
+        ctx.globalAlpha = 1;
+      }
+      // Night over the logo. The light spreads out from the tube.
+      const night = 1 - span(t, ...TIME.lights);
+      ctx.globalCompositeOperation = 'source-atop';
+      if (night > 0) {
+        const blue = `${mix(20, 5, night)}, ${mix(62, 13, night)}, ${mix(150, 28, night)}`; // bluer as it lifts, or the white logo turns grey
+        const dark = ctx.createRadialGradient(X(START.x), Y(START.y), 0, X(START.x), Y(START.y), Math.max(W, H) * 0.8);
+        dark.addColorStop(0, `rgba(${blue}, ${0.93 * night ** 1.3})`); dark.addColorStop(1, `rgba(${blue}, ${0.99 * night ** 0.55})`);
+        ctx.fillStyle = dark; ctx.fillRect(0, 0, W, H);
+      }
+      const gleam = clamp((t - TIME.gleam[0]) / (TIME.gleam[1] - TIME.gleam[0]));
+      if (gleam > 0 && gleam < 1) {
+        const size = LOGO.w * zoom, x = X(0) + mix(-0.5, 1.5, gleam) * size;
+        const shine = ctx.createLinearGradient(x - size * 0.13, 0, x + size * 0.13, size * 0.1);
+        shine.addColorStop(0, 'rgba(255, 255, 255, 0)'); shine.addColorStop(0.5, 'rgba(255, 255, 255, 0.75)'); shine.addColorStop(1, 'rgba(255, 255, 255, 0)');
+        ctx.fillStyle = shine; ctx.fillRect(0, 0, W, H);
+      }
+      // The photo behind comes out of the dark
+      ctx.globalCompositeOperation = 'destination-over';
+      ctx.fillStyle = `rgba(${NIGHT}, ${1 - span(t, ...TIME.photo)})`; ctx.fillRect(0, 0, W, H);
+      ctx.globalCompositeOperation = 'source-over';
     }
+    if (!alive) return;
+
+    // Liquid: its surface climbs a little at the glass and rocks as the camera leaves. Everything inside is cut to its shape.
+    const rl = ((TUBE.liquidRight - TUBE.liquidLeft) / 2) * zoom;
+    const surface = (u: number) => Y(TUBE.liquidTop + 1.2 - 1.5 * u ** 4 + u * Math.sin(t * 3.2) * 0.55);
+    ctx.save();
+    ctx.globalAlpha = alive;
+    ctx.beginPath();
+    for (let n = 0; n <= 40; n++) ctx.lineTo(X(mix(TUBE.liquidLeft, TUBE.liquidRight, n / 40)), surface(n / 20 - 1));
     ctx.lineTo(X(TUBE.liquidRight), Y(TUBE.liquidBottom) - rl);
     ctx.arc(X(TUBE.liquidRight) - rl, Y(TUBE.liquidBottom) - rl, rl, 0, Math.PI);
     ctx.closePath();
+    ctx.save();
     ctx.clip();
     film(t, X, Y, zoom / zoom0, pull);
     ctx.drawImage(renderer.canvas, 0, 0, W, H);
+    ctx.restore();
+    if (pull > 0) {
+      // The far side of the surface, seen through the glass: makes the liquid round
+      ctx.beginPath();
+      for (let n = 0; n <= 40; n++) ctx.lineTo(X(mix(TUBE.liquidLeft, TUBE.liquidRight, n / 40)), surface(n / 20 - 1));
+      for (let n = 40; n >= 0; n--) { const u = n / 20 - 1; ctx.lineTo(X(mix(TUBE.liquidLeft, TUBE.liquidRight, n / 40)), surface(u) - Math.sqrt(1 - u * u) * 2.6 * zoom); }
+      ctx.fillStyle = across([0, 'rgba(150, 200, 70, 0.85)'], [0.4, 'rgba(205, 235, 130, 0.9)'], [1, 'rgba(70, 130, 80, 0.85)']); ctx.fill();
+      // Glass: darker where it curves away, a bright line down each side
+      tube();
+      ctx.globalAlpha = alive * clamp(pull * 12);
+      ctx.fillStyle = across([0, 'rgba(6, 20, 40, 0.6)'], [0.07, 'rgba(6, 20, 40, 0.34)'], [0.2, 'rgba(6, 20, 40, 0)'], [0.78, 'rgba(6, 20, 40, 0)'], [0.93, 'rgba(6, 20, 40, 0.4)'], [1, 'rgba(6, 20, 40, 0.65)']); ctx.fill();
+      ctx.fillStyle = across([0.1, 'rgba(255, 255, 255, 0)'], [0.14, 'rgba(255, 255, 255, 0.5)'], [0.19, 'rgba(255, 255, 255, 0.42)'], [0.23, 'rgba(255, 255, 255, 0)'], [0.87, 'rgba(255, 255, 255, 0)'], [0.895, 'rgba(255, 255, 255, 0.32)'], [0.92, 'rgba(255, 255, 255, 0)']); ctx.fill();
+      ctx.strokeStyle = 'rgba(190, 215, 255, 0.55)'; ctx.lineWidth = Math.max(1, 0.12 * zoom); ctx.stroke();
+    }
     ctx.restore();
   };
 
