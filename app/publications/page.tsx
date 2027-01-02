@@ -290,7 +290,7 @@ export default function PublicationsPage() {
             {byYear.map(([year, pubs]) => (
               <section key={year} id={`y-${year}`} aria-labelledby={`y-${year}-title`} className="scroll-mt-28 md:scroll-mt-20 md:grid md:grid-cols-[7.5rem_1fr]">
                 <div className="contents md:block">
-                  <h2 id={`y-${year}-title`} className="sticky top-22 md:top-24 z-10 bg-background -mx-6 px-6 pt-4 pb-2 md:mx-0 md:px-0 text-2xl md:text-3xl text-foreground">
+                  <h2 id={`y-${year}-title`} className="sticky top-22 md:top-24 z-10 bg-background -mx-6 px-6 pt-4 pb-2 md:ml-0 md:mr-3 md:px-0 text-2xl md:text-3xl text-foreground">
                     {year}
                   </h2>
                 </div>

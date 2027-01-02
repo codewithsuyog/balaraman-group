@@ -256,6 +256,11 @@
         "title": "Working with volatile compounds",
         "url": "https://www.chem.rochester.edu/notvoodoo/pages/tips.php?page=volatile_compounds",
         "section": "Fix a problem"
+      },
+      {
+        "title": "Growing crystals of air-sensitive compounds",
+        "url": "https://schlenklinesurvivalguide.com/crystallisation/",
+        "section": "How to"
       }
     ]
   },
@@ -385,6 +390,31 @@
         "title": "Safe handling of organolithium reagents (Schwindeman 2014)",
         "url": "https://doi.org/10.1016/j.jchas.2014.01.003",
         "section": "Papers and reviews"
+      },
+      {
+        "title": "Cannula transfer, step by step",
+        "url": "https://schlenklinesurvivalguide.com/cannula-transfer/",
+        "section": "How to"
+      },
+      {
+        "title": "Freeze-pump-thaw degassing, step by step",
+        "url": "https://schlenklinesurvivalguide.com/freeze-pump-thaw/",
+        "section": "How to"
+      },
+      {
+        "title": "Drying solvents",
+        "url": "https://schlenklinesurvivalguide.com/solvent-stills/",
+        "section": "How to"
+      },
+      {
+        "title": "Sealing an NMR tube under argon (Collum group)",
+        "url": "https://blogs.cornell.edu/collum/files/2019/10/sealing_NMR_tubes.pdf",
+        "section": "How to"
+      },
+      {
+        "title": "Troubleshooting a Schlenk line",
+        "url": "https://schlenklinesurvivalguide.com/troubleshooting/",
+        "section": "Fix a problem"
       }
     ]
   },
@@ -440,6 +470,16 @@
       {
         "title": "Preparing LDA",
         "url": "https://www.chem.rochester.edu/notvoodoo/pages/reagents.php?page=prepare_lda",
+        "section": "How to"
+      },
+      {
+        "title": "Preparing solid LDA from n-BuLi (Collum group)",
+        "url": "https://blogs.cornell.edu/collum/files/2019/10/LDA_BuLi.pdf",
+        "section": "How to"
+      },
+      {
+        "title": "Titrating LDA (Collum group)",
+        "url": "https://blogs.cornell.edu/collum/files/2019/10/LDA_titration.pdf",
         "section": "How to"
       },
       {
@@ -525,7 +565,7 @@
       },
       {
         "title": "PubChem laboratory chemical safety summaries",
-        "url": "https://pubchem.ncbi.nlm.nih.gov/",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/docs/lcss",
         "section": "Tables and tools"
       },
       {
@@ -578,7 +618,7 @@
       },
       {
         "title": "ACS GCI reagent guides",
-        "url": "https://reagents.acsgcipr.org/",
+        "url": "https://reagents.acsgcipr.org/reagent-guides",
         "section": "Tables and tools"
       },
       {
@@ -620,9 +660,34 @@
         "section": "Papers and reviews"
       },
       {
-        "title": "Kinetics for synthetic chemists (Collum group resources)",
-        "url": "https://collum.chem.cornell.edu/",
+        "title": "Kinetics tutorial: rate laws and reaction orders (Collum group)",
+        "url": "https://blogs.cornell.edu/collum/files/2019/10/kinetics_tutorial.pdf",
         "section": "Start here"
+      },
+      {
+        "title": "Measuring initial rates (Collum group)",
+        "url": "https://blogs.cornell.edu/collum/files/2019/10/Initial_Rates.pdf",
+        "section": "How to"
+      },
+      {
+        "title": "Finding reaction orders (Collum group)",
+        "url": "https://blogs.cornell.edu/collum/files/2019/10/06.Deter_.of_.Orders.pdf",
+        "section": "How to"
+      },
+      {
+        "title": "What a rate equation says about the mechanism (Collum group)",
+        "url": "https://blogs.cornell.edu/collum/files/2019/10/12.Inter_.Rate_.Eqn_.pdf",
+        "section": "How to"
+      },
+      {
+        "title": "Fitting kinetic data to a model (Collum group)",
+        "url": "https://blogs.cornell.edu/collum/files/2019/10/Intro_Curve_Fitting.pdf",
+        "section": "How to"
+      },
+      {
+        "title": "Warning signs in kinetic plots (Collum group)",
+        "url": "https://blogs.cornell.edu/collum/files/2019/10/15.Early_.Warn_.Signs_.pdf",
+        "section": "Fix a problem"
       }
     ]
   },
@@ -714,6 +779,11 @@
       {
         "title": "ACS guide to scholarly communication",
         "url": "https://pubs.acs.org/doi/book/10.1021/acsguide",
+        "section": "Start here"
+      },
+      {
+        "title": "Experimental synthetic chemistry: lecture notes (Collum group)",
+        "url": "https://blogs.cornell.edu/collum/files/2021/06/Mother-Liquor-Lecture.pdf",
         "section": "Start here"
       }
     ]
