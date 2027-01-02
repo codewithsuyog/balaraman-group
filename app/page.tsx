@@ -143,7 +143,7 @@ export default function Home() {
           </button>
           <h1 className="enter text-5xl sm:text-6xl md:text-8xl lg:text-9xl font-bold tracking-tighter text-white leading-[0.9] mb-8" style={{ '--i': 1 } as React.CSSProperties}>
             Raman&apos;s<br />
-            <span className="text-[#fbbf24]">Research</span> Lab
+            <span className="text-[#ff6257]">Research</span> Lab
           </h1>
           <p className="enter text-lg sm:text-xl md:text-2xl text-white/80 max-w-3xl mx-auto leading-relaxed" style={{ '--i': 2 } as React.CSSProperties}>
             Transition-metal <span className="font-semibold text-white">catalysis</span>, <span className="font-semibold text-white">sustainable chemistry</span>, and <span className="font-semibold text-white">organometallic synthesis</span> at IISER Tirupati.

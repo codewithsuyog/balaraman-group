@@ -1,17 +1,17 @@
 @import "tailwindcss";
 
-/* Warm paper-and-ink neutrals with one amber accent.
+/* White paper and ink with one deep red accent.
    Light is the default; next-themes adds .dark. Text pairs are chosen to pass WCAG AA (4.5:1). */
 :root {
-  --background: #f7f4ee;
-  --surface: #fdfbf7;
-  --raised: #efe9df;
+  --background: #fcfaf7;
+  --surface: #ffffff;
+  --raised: #f3eeea;
   --foreground: #1f1b16;
-  --secondary: #5e554a;
-  --muted: #6f665a;
-  --line: rgba(31, 27, 22, 0.1);
-  --accent: #92400e;      /* amber ink: links, key figures, selection */
-  --accent-fill: #b45309; /* filled primary button */
+  --secondary: #57504a;
+  --muted: #6b635b;
+  --line: rgba(31, 27, 22, 0.12);
+  --accent: #9b1c1c;      /* deep red: links, key figures, selection */
+  --accent-fill: #a61e1e; /* filled primary button */
   --on-accent: #ffffff;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   /* Motion: three durations, one easing. Keep to opacity and transform. */
@@ -21,16 +21,16 @@
 }
 
 .dark {
-  --background: #161513;
-  --surface: #1c1a18;
-  --raised: #262421;
+  --background: #161313;
+  --surface: #1d1919;
+  --raised: #282222;
   --foreground: #efe9de;
-  --secondary: #aaa398;
-  --muted: #8f897f;
+  --secondary: #aea39e;
+  --muted: #958c87;
   --line: rgba(239, 233, 222, 0.08);
-  --accent: #f5a524;
-  --accent-fill: #f5a524;
-  --on-accent: #161513;
+  --accent: #f0695f;
+  --accent-fill: #f0695f;
+  --on-accent: #1a0f0f;
 }
 
 @theme inline {
