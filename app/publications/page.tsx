@@ -1,7 +1,7 @@
 'use client';
 
-import React, { useEffect, useMemo, useState } from 'react';
-import { Search } from 'lucide-react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { Search, X, ZoomIn } from 'lucide-react';
 import { publications } from '../publications_master';
 import { researchThemes } from '../research-themes';
 import ChemText from '../../components/ChemText';
@@ -12,13 +12,18 @@ type Pub = (typeof publications)[number];
 
 const doiUrl = (doi: string) => (doi.startsWith('http') ? doi : `https://doi.org/${doi}`);
 
-// One row per paper: cover, details, and the reaction scheme (opens full size on click)
+// One row per paper: cover, details, and the reaction scheme (enlarges in the row on click, shrinks on a second click or Esc)
 function PublicationRow({ pub }: { pub: Pub }) {
   const [coverFailed, setCoverFailed] = useState(false);
+  const [open, setOpen] = useState(false);
+  const schemeRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (open) schemeRef.current?.scrollIntoView({ block: 'nearest' });
+  }, [open]);
   const hasCover = !!pub.coverImage && !coverFailed;
 
   return (
-    <li className="py-4 md:py-5 px-2 -mx-2 rounded-lg flex flex-wrap md:flex-nowrap gap-3 md:gap-6 transition-colors duration-(--dur) hover:bg-raised/50">
+    <li className={`py-4 md:py-5 px-2 -mx-2 rounded-lg flex flex-wrap ${open ? '' : 'md:flex-nowrap'} gap-3 md:gap-6 transition-colors duration-(--dur) hover:bg-raised/50`}>
       {hasCover ? (
         <div className="w-14 h-[74px] shrink-0 rounded-md bg-white border border-line p-1">
           <img
@@ -35,10 +40,10 @@ function PublicationRow({ pub }: { pub: Pub }) {
       )}
 
       <div className="min-w-0 flex-1 basis-[calc(100%-5rem)] md:basis-auto">
-        <p className="font-mono text-xs text-muted mb-1 tabular-nums">
-          <span className="text-accent">[{pub.id}]</span> {pub.year}
-          {pub.journal && <> · {pub.journal}</>}
-          {(pub.volume || pub.pages) && <> · {[pub.volume, pub.pages].filter(Boolean).join(', ')}</>}
+        <p className="text-sm text-muted mb-1 tabular-nums">
+          <span className="text-lg font-medium text-accent mr-2"><span className="sr-only">Paper </span>{pub.id}</span>
+          {pub.journal && <em className="text-secondary">{pub.journal}</em>}
+          {(pub.volume || pub.pages) && <> {[pub.volume, pub.pages].filter(Boolean).join(', ')}</>}
         </p>
         <h3 className="text-base md:text-lg font-medium leading-snug text-foreground">
           {pub.doi ? (
@@ -54,29 +59,71 @@ function PublicationRow({ pub }: { pub: Pub }) {
       </div>
 
       {pub.schemeImage && (
-        <a
-          href={pub.schemeImage}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label={`Open the reaction scheme for: ${pub.title} (full size, new tab)`}
-          className="block w-full md:w-72 shrink-0 rounded-lg bg-white border border-line p-1.5 md:p-2 hover:border-[var(--accent)] transition-colors"
-        >
-          <img
-            src={pub.schemeImage}
-            alt={`Reaction scheme from: ${pub.title}`}
-            loading="lazy"
-            decoding="async"
-            className="w-full h-24 sm:h-32 md:h-36 object-contain"
-          />
-        </a>
+        <div ref={schemeRef} className={`scroll-mt-32 scroll-mb-6 ${open ? 'swap-in basis-full' : 'w-full md:w-72 shrink-0'}`}>
+          <button
+            type="button"
+            onClick={() => setOpen(!open)}
+            onKeyDown={(e) => { if (e.key === 'Escape') setOpen(false); }}
+            aria-expanded={open}
+            aria-label={`Reaction scheme for: ${pub.title}`}
+            className={`group relative block w-full rounded-lg bg-white border border-line hover:border-[var(--accent)] transition-colors ${open ? 'cursor-zoom-out p-3 md:p-5' : 'cursor-zoom-in p-1.5 md:p-2'}`}
+          >
+            <img
+              src={pub.schemeImage}
+              alt=""
+              loading="lazy"
+              decoding="async"
+              className={`object-contain ${open ? 'mx-auto max-w-full max-h-[75vh]' : 'w-full h-24 sm:h-32 md:h-36'}`}
+            />
+            <span aria-hidden="true" className="absolute top-2 right-2 size-7 grid place-items-center rounded-md bg-surface border border-line text-secondary group-hover:text-accent">
+              {open ? <X size={15} /> : <ZoomIn size={15} />}
+            </span>
+          </button>
+          {open && (
+            <a href={pub.schemeImage} target="_blank" rel="noopener noreferrer" className="inline-block py-2 text-sm text-accent hover:underline underline-offset-4">
+              Open the picture in a new tab
+            </a>
+          )}
+        </div>
       )}
     </li>
+  );
+}
+
+const SPINES = ['bg-accent-fill text-on-accent', 'bg-foreground text-background', 'bg-raised text-foreground'];
+
+// The journals we publish in most, as book spines: a thicker book means more papers. Click one to see its papers.
+function JournalShelf({ journals, active, onPick }: { journals: [string, number][]; active: string; onPick: (journal: string) => void }) {
+  return (
+    <section aria-labelledby="shelf-title" className="mb-10">
+      <h2 id="shelf-title" className="text-2xl text-foreground leading-tight mb-1">Journals we publish in most</h2>
+      <div className="overflow-x-auto no-scrollbar -mx-1 px-1">
+        <ul className="flex w-max min-w-full items-end gap-1 pt-5 border-b-4 border-[var(--secondary)]">
+          {journals.map(([name, papers], i) => (
+            <li key={name}>
+              <button
+                type="button"
+                onClick={() => onPick(active === name ? '' : name)}
+                aria-pressed={active === name}
+                aria-label={`${name}, ${papers} papers`}
+                style={{ width: `${3.2 + papers * 0.2}rem`, height: `${12 + (i % 3) * 0.5}rem` }}
+                className={`flex flex-col items-center justify-between gap-2 rounded-t-sm py-3 text-sm font-medium leading-tight transition-[translate] duration-(--dur) ease-(--ease) hover:-translate-y-2 ${SPINES[i % 3]} ${active === name ? '-translate-y-2 ring-2 ring-[var(--accent)] ring-offset-2 ring-offset-background' : ''}`}
+              >
+                <span className="min-h-0 flex-1 [writing-mode:vertical-rl] rotate-180 text-left flex items-center">{name}</span>
+                <span className="tabular-nums">{papers}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
   );
 }
 
 export default function PublicationsPage() {
   const [stage, setStage] = useState<'independent' | 'early' | 'patents'>('independent');
   const [themeId, setThemeId] = useState(''); // '' = all themes; themes only cover the independent career
+  const [journal, setJournal] = useState(''); // '' = all journals; picked on the shelf
   const [query, setQuery] = useState('');
   const theme = stage === 'independent' ? researchThemes.find((t) => t.id === themeId) : undefined;
 
@@ -87,7 +134,7 @@ export default function PublicationsPage() {
       const hash = window.location.hash.slice(1);
       if (hash === 'patents') setStage('patents');
       const t = researchThemes.find(({ id }) => hash === `theme-${id}`);
-      if (t) { setStage('independent'); setThemeId(t.id); }
+      if (t) { setStage('independent'); setThemeId(t.id); setJournal(''); }
     };
     fromHash();
     window.addEventListener('hashchange', fromHash);
@@ -96,12 +143,25 @@ export default function PublicationsPage() {
   const pickStage = (key: typeof stage) => {
     setStage(key);
     setThemeId('');
+    setJournal('');
     history.replaceState(null, '', key === 'patents' ? '#patents' : window.location.pathname);
   };
   const pickTheme = (id: string) => {
     setThemeId(id);
+    setJournal('');
     history.replaceState(null, '', id ? `#theme-${id}` : window.location.pathname);
   };
+
+  const pickJournal = (name: string) => {
+    if (name) pickTheme(''); // one filter at a time, so a book never opens to an empty list
+    setJournal(name);
+  };
+
+  const shelf = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const p of publications) if (p.journal && (stage === 'early' ? p.id < 28 : p.id >= 28)) counts.set(p.journal, (counts.get(p.journal) ?? 0) + 1);
+    return [...counts].filter(([, n]) => n > 1).sort((a, b) => b[1] - a[1]).slice(0, 12);
+  }, [stage]);
 
   const patentsShown = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -113,10 +173,11 @@ export default function PublicationsPage() {
     return publications.filter(
       (p) =>
         (stage === 'early' ? p.id < 28 : p.id >= 28) &&
+        (!journal || p.journal === journal) &&
         (!theme || theme.papers.includes(p.id)) &&
         (!q || `${p.title} ${p.authors} ${p.journal} ${p.year}`.toLowerCase().includes(q))
     );
-  }, [stage, theme, query]);
+  }, [stage, theme, journal, query]);
 
   const byYear = useMemo(() => {
     const groups = new Map<string, Pub[]>();
@@ -128,7 +189,7 @@ export default function PublicationsPage() {
 
   return (
     <main id="main" className={pageMain}>
-      <div className="max-w-5xl mx-auto">
+      <div className="max-w-6xl mx-auto">
         <PageHeader title="Publications" intro="Every paper and patent from Raman's Research Lab, newest first" className="mb-8" />
 
         {/* Filters */}
@@ -163,7 +224,10 @@ export default function PublicationsPage() {
         <p className="text-sm text-muted" aria-live="polite">
           {stage === 'patents'
             ? `${patentsShown.length} ${patentsShown.length === 1 ? 'patent' : 'patents'}`
-            : `${filtered.length} ${filtered.length === 1 ? 'paper' : 'papers'}`}
+            : `${filtered.length} ${filtered.length === 1 ? 'paper' : 'papers'}${journal && ` in ${journal}`}`}
+          {journal && stage !== 'patents' && (
+            <button type="button" onClick={() => setJournal('')} className="ml-3 py-1 text-accent hover:underline underline-offset-4">Show all journals</button>
+          )}
         </p>
         {stage === 'independent' && (
           <div className="flex items-center gap-2 w-full md:w-auto">
@@ -189,36 +253,48 @@ export default function PublicationsPage() {
             : <div className="swap-in"><h2 className="sr-only">Patents</h2><PatentList rows={patentsShown} /></div>
         ) : (<>
 
-        {/* Jump to year */}
+        <JournalShelf journals={shelf} active={journal} onPick={pickJournal} />
+
+        {/* Jump to year, one line per decade */}
         {byYear.length > 1 && (
-          <nav aria-label="Jump to year" className="mb-10 flex flex-wrap gap-1.5">
-            {byYear.map(([year]) => (
-              <a
-                key={year}
-                href={`#y-${year}`}
-                onClick={(e) => {
-                  if (!theme) return;
-                  e.preventDefault(); // keep #theme-… in the address, so a refresh or shared link keeps the theme
-                  document.getElementById(`y-${year}`)?.scrollIntoView();
-                }}
-                className={`h-8 px-2.5 font-mono text-xs tabular-nums ${chipClass()}`}
-              >
-                {year}
-              </a>
+          <nav aria-label="Jump to year" className="mb-10 space-y-2">
+            {[...new Set(byYear.map(([year]) => year.slice(0, 3)))].map((decade) => (
+              <div key={decade} className="flex gap-3">
+                <span className="w-12 shrink-0 pt-1 text-sm text-muted tabular-nums">{decade}0s</span>
+                <div className="flex flex-wrap gap-1.5">
+                  {byYear.filter(([year]) => year.startsWith(decade)).map(([year]) => (
+                    <a
+                      key={year}
+                      href={`#y-${year}`}
+                      onClick={(e) => {
+                        if (!theme) return;
+                        e.preventDefault(); // keep #theme-… in the address, so a refresh or shared link keeps the theme
+                        document.getElementById(`y-${year}`)?.scrollIntoView();
+                      }}
+                      className={`h-8 px-2.5 text-sm tabular-nums ${chipClass()}`}
+                    >
+                      {year}
+                    </a>
+                  ))}
+                </div>
+              </div>
             ))}
           </nav>
         )}
 
         {byYear.length === 0 ? (
-          <p className="text-secondary py-10">No papers match &ldquo;{query}&rdquo;{theme && <> in {theme.title}</>}.</p>
+          <p className="text-secondary py-10">No papers match &ldquo;{query}&rdquo;{theme && <> in {theme.title}</>}{journal && <> in {journal}</>}.</p>
         ) : (
-          <div key={`${stage}-${themeId}`} className="swap-in space-y-10">
+          <div key={`${stage}-${themeId}-${journal}`} className="swap-in">
+            {/* Timeline: the year stays in view beside its papers while you scroll past them */}
             {byYear.map(([year, pubs]) => (
-              <section key={year} id={`y-${year}`} aria-labelledby={`y-${year}-title`}>
-                <h2 id={`y-${year}-title`} className="text-3xl text-foreground mb-1">
-                  {year} <span className="font-mono text-sm text-muted ml-1 tabular-nums">{pubs.length}</span>
-                </h2>
-                <ul className="divide-y divide-[var(--line)] border-b border-line">
+              <section key={year} id={`y-${year}`} aria-labelledby={`y-${year}-title`} className="scroll-mt-28 md:scroll-mt-20 md:grid md:grid-cols-[7.5rem_1fr]">
+                <div className="contents md:block">
+                  <h2 id={`y-${year}-title`} className="sticky top-22 md:top-24 z-10 bg-background -mx-6 px-6 pt-4 pb-2 md:mx-0 md:px-0 text-2xl md:text-3xl text-foreground">
+                    {year}
+                  </h2>
+                </div>
+                <ul className="relative border-l-2 border-[var(--accent)] pl-5 md:pl-8 pb-4 divide-y divide-[var(--line)] before:absolute before:-left-[7px] before:top-8 before:size-3 before:rounded-full before:bg-[var(--accent)]">
                   {pubs.map((pub) => (
                     <PublicationRow key={pub.id} pub={pub} />
                   ))}
