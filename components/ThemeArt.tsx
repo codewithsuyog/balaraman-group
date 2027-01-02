@@ -1,5 +1,5 @@
 // One analogy picture per research theme, drawn in code with shared rules so they match:
-// same 100 × 64 frame, 1.6 line weight, round caps; lines in the text colour, the accent for the key idea.
+// same 100 × 64 frame, 1.6 line weight, round caps; lines in the text colour, amber (accent) for the key idea.
 // Every stroked shape has pathLength={1} so the `.draw` class (globals.css) can draw it in on scroll.
 import type { ReactElement } from 'react';
 
