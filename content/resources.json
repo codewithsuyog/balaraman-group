@@ -273,7 +273,12 @@
     "items": [
       {
         "title": "Schlenk line survival guide (vacuum, cold trap, cannula, freeze-pump-thaw)",
-        "url": "https://schlenklinesurvivalguide.com/"
+        "url": "https://schlenklinesurvivalguide.com/",
+        "popular": true
+      },
+      {
+        "title": "The Schlenk line survival guide as one PDF (60 MB, free)",
+        "url": "https://schlenklinesurvivalguide.wordpress.com/wp-content/uploads/2020/11/the-schlenk-line-survival-guide.pdf"
       },
       {
         "title": "An illustrated guide to Schlenk line techniques (Borys 2023)",
@@ -301,8 +306,9 @@
         "url": "https://doi.org/10.1021/om9503712"
       },
       {
-        "title": "Drying solvents with molecular sieves (Williams 2010)",
-        "url": "https://doi.org/10.1021/jo101589h"
+        "title": "Drying organic solvents: which desiccant works best (Williams 2010)",
+        "url": "https://doi.org/10.1021/jo101589h",
+        "popular": true
       },
       {
         "title": "Handling air-sensitive reagents (Sigma-Aldrich AL-134)",

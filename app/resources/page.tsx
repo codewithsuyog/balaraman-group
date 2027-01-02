@@ -109,7 +109,7 @@ function Overview() {
       {popular.length > 0 && (
         <section aria-labelledby="popular-title" className="mb-10">
           <h2 id="popular-title" className="text-2xl md:text-3xl text-foreground leading-[1] mb-4">Most used</h2>
-          <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
             {popular.map(({ item, group }) => (
               <li key={item.url}>
                 <a
@@ -139,7 +139,7 @@ function Overview() {
               {resourceGroups.filter((g) => g.category === cat).map((g) => (
                 <li key={g.id}>
                   <a id={`card-${g.id}`} href={`#${g.id}`} className={`group flex h-full flex-col sm:flex-row sm:items-center gap-2 sm:gap-3 p-3 rounded-lg bg-surface border border-line ${cardHover}`}>
-                    <span className="block w-16 h-10 shrink-0"><ResourceIllustration id={g.id} /></span>
+                    <ResourceIllustration id={g.id} className="size-10" />
                     <span className="min-w-0">
                       <span className="block text-sm font-medium leading-snug text-foreground group-hover:text-accent">{g.title}</span>
                       <span className="block mt-0.5 text-xs text-muted">{g.items.length} links</span>
@@ -164,8 +164,8 @@ function Topic({ group, headingRef }: { group: ResourceGroup; headingRef: React.
     <section aria-labelledby="topic-title" className="swap-in max-w-4xl">
       <a href="#topics" className={`${textLink} mb-4`}><ArrowLeft size={14} aria-hidden="true" /> All topics</a>
       <div className="flex items-start gap-5 mb-6">
-        <div className="w-28 h-[68px] shrink-0 rounded-lg bg-surface border border-line p-1.5">
-          <ResourceIllustration id={group.id} />
+        <div className="shrink-0 rounded-lg bg-surface border border-line p-3">
+          <ResourceIllustration id={group.id} className="size-12" />
         </div>
         <div className="min-w-0">
           <h2 id="topic-title" ref={headingRef} tabIndex={-1} className="text-3xl md:text-4xl text-foreground leading-[1] mb-2 outline-none">{group.title}</h2>
