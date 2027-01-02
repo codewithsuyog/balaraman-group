@@ -3,7 +3,8 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { Mail, Users, GraduationCap, Briefcase, ArrowRight } from 'lucide-react';
-import { team, type Person } from '../data';
+import { piStats, team, type Person } from '../data';
+import { Figures } from '@/components/Figures';
 import { PageHeader, SectionHeading, cardHover, pageMain } from '@/components/ui';
 
 
@@ -73,6 +74,13 @@ export default function TeamPage() {
           className=""
         />
         
+        <Figures
+          id="mentoring"
+          title="Students and researchers"
+          link={{ href: '/alumni', label: 'See all alumni' }}
+          items={[['Ph.D. completed', piStats.phdCompleted], ['Ph.D. pursuing', piStats.phdPursuing], ['Current postdocs', piStats.currentPostdocs], ['M.Sc. thesis alumni', piStats.mscAlumni], ['Former project fellows', piStats.formerProjectFellows]]}
+        />
+
             {/* Postdocs */}
             {team.postdocs && team.postdocs.length > 0 && (
           <section>

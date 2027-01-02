@@ -1,10 +1,9 @@
 import Image from 'next/image';
-import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { FileText, Mail } from 'lucide-react';
-import { AnimatedCounter } from '@/components/ui/animated-counter';
+import { Figures } from '@/components/Figures';
 import { pi, piStats } from '../data';
-import { chipClass, pageMain, SectionHeading } from '@/components/ui';
+import { chipClass, pageMain } from '@/components/ui';
 import styles from './pi.module.css';
 
 // "2018 - 2022" in the form reads "2018–2022" on the page
@@ -24,23 +23,6 @@ function Timeline({ items }: { items: { when: string; body: ReactNode }[] }) {
         </li>
       ))}
     </ol>
-  );
-}
-
-// A titled row of figures: the publication record, and the people trained in the group
-function Figures({ id, title, link, items }: { id: string; title: string; link: { href: string; label: string }; items: [string, number][] }) {
-  return (
-    <section aria-labelledby={id}>
-      <SectionHeading id={id} className="mb-5" action={<Link href={link.href} className="shrink-0 text-accent hover:underline underline-offset-4">{link.label}</Link>}>{title}</SectionHeading>
-      <dl className={`grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-line bg-line ${items.length === 5 ? 'md:grid-cols-5' : 'md:grid-cols-4'}`}>
-        {items.map(([label, value]) => (
-          <div key={label} className="flex flex-col justify-between gap-1 bg-surface p-5 max-md:odd:last:col-span-2">
-            <dt className="text-sm text-muted">{label}</dt>
-            <dd className="text-3xl md:text-4xl font-medium tabular-nums text-foreground"><AnimatedCounter target={value} formatCommas /></dd>
-          </div>
-        ))}
-      </dl>
-    </section>
   );
 }
 
@@ -120,18 +102,12 @@ export default function PIPage() {
           </div>
         </header>
 
-        <div className="mt-14 md:mt-16 space-y-12">
+        <div className="mt-14 md:mt-16">
           <Figures
             id="publications"
             title="Publications"
             link={{ href: '/publications', label: 'See all publications' }}
             items={[['Publications', piStats.publications], ['Citations', piStats.citations], ['h-index', piStats.hIndex], ['US patents granted', piStats.grantedUSPatents]]}
-          />
-          <Figures
-            id="mentoring"
-            title="Students and researchers"
-            link={{ href: '/team', label: 'Meet the group' }}
-            items={[['Ph.D. completed', piStats.phdCompleted], ['Ph.D. pursuing', piStats.phdPursuing], ['Current postdocs', piStats.currentPostdocs], ['M.Sc. thesis alumni', piStats.mscAlumni], ['Former project fellows', piStats.formerProjectFellows]]}
           />
         </div>
 
