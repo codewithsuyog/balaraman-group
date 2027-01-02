@@ -1,10 +1,9 @@
 'use client';
 
 import React, { useState } from 'react';
-import Image from 'next/image';
 import Link from 'next/link';
 import { Mail, Users, GraduationCap, Briefcase, ArrowRight } from 'lucide-react';
-import { pi, piStats, team, type Person } from '../data';
+import { piStats, team, type Person } from '../data';
 import { Figures } from '@/components/Figures';
 import { PageHeader, SectionHeading, cardHover, pageMain } from '@/components/ui';
 
@@ -75,21 +74,6 @@ export default function TeamPage() {
           className=""
         />
         
-        <section>
-          <SectionHeading>Principal investigator</SectionHeading>
-          <Link href="/pi" className={`group flex flex-col sm:flex-row overflow-hidden rounded-lg border border-line bg-surface ${cardHover}`}>
-            <span className="relative block aspect-4/5 w-full sm:w-52 md:w-60 shrink-0 overflow-hidden bg-raised">
-              <Image src="/images/pi/PI Photo 2.webp" alt="" fill priority sizes="(min-width: 640px) 240px, 100vw" className="object-cover object-top" />
-            </span>
-            <span className="flex flex-col justify-center p-6 md:p-10">
-              <span className="font-serif text-3xl md:text-4xl font-bold tracking-tight leading-tight text-foreground">Dr. Ekambaram Balaraman</span>
-              <span className="mt-2 text-lg text-secondary">{pi.jobTitle}, {pi.department}</span>
-              <span className="mt-4 max-w-2xl text-secondary leading-relaxed">{pi.summary}</span>
-              <span className="mt-6 inline-flex items-center gap-1.5 text-accent underline underline-offset-4 decoration-1 group-hover:decoration-2">Career, awards and courses <ArrowRight size={16} aria-hidden="true" /></span>
-            </span>
-          </Link>
-        </section>
-
         <Figures
           id="mentoring"
           title="Students and researchers"
