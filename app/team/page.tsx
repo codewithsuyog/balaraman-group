@@ -1,9 +1,8 @@
 'use client';
 
 import React, { useState } from 'react';
-import Link from 'next/link';
-import { Mail, Users, GraduationCap, Briefcase, ArrowRight } from 'lucide-react';
-import { piStats, team, type Person } from '../data';
+import { Mail, Users, GraduationCap, Briefcase } from 'lucide-react';
+import { team, type Person } from '../data';
 import { Figures } from '@/components/Figures';
 import { PageHeader, SectionHeading, cardHover, pageMain } from '@/components/ui';
 
@@ -69,7 +68,7 @@ export default function TeamPage() {
     <main id="main" className={pageMain}>
       <div className="max-w-7xl mx-auto space-y-14">
         <PageHeader
-          title="People"
+          title="Group members"
           intro="A diverse group of researchers dedicated to pioneering sustainable chemistry and advanced catalysis."
           className=""
         />
@@ -77,8 +76,7 @@ export default function TeamPage() {
         <Figures
           id="mentoring"
           title="Students and researchers"
-          link={{ href: '/alumni', label: 'See all alumni' }}
-          items={[['Ph.D. completed', piStats.phdCompleted], ['Ph.D. pursuing', piStats.phdPursuing], ['Current postdocs', piStats.currentPostdocs], ['M.Sc. thesis alumni', piStats.mscAlumni], ['Former project fellows', piStats.formerProjectFellows]]}
+          items={[['Postdoctoral fellows', team.postdocs.length], ['Ph.D. scholars', team.currentPhd.length], ['Project associates', team.projectAssociates.length], ["Master's students", team.masters.length]]}
         />
 
             {/* Postdocs */}
@@ -120,15 +118,6 @@ export default function TeamPage() {
             </div>
           </section>
         )}
-
-
-        <section id="alumni" className="border-t border-line pt-10">
-          <SectionHeading className="mb-3">Alumni</SectionHeading>
-          <p className="text-secondary mb-4 max-w-xl">Former Ph.D. students, postdocs and Master&apos;s students, and where they are now.</p>
-          <Link href="/alumni" className="flex w-fit items-center gap-1.5 text-accent underline underline-offset-4 decoration-1 hover:decoration-2">
-            See all alumni <ArrowRight size={16} />
-          </Link>
-        </section>
 
       </div>
     </main>

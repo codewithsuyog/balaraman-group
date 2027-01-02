@@ -1,7 +1,6 @@
 import Image from 'next/image';
 import type { ReactNode } from 'react';
-import Link from 'next/link';
-import { ArrowLeft, FileText, Mail } from 'lucide-react';
+import { FileText, Mail } from 'lucide-react';
 import { Figures } from '@/components/Figures';
 import { pi, piStats } from '../data';
 import { chipClass, pageMain } from '@/components/ui';
@@ -72,7 +71,6 @@ export default function PIPage() {
     />
     <div className={pageMain}>
       <div className="max-w-6xl mx-auto">
-        <Link href="/team" className="inline-flex items-center gap-1.5 py-2 text-sm text-secondary hover:text-foreground mb-4 transition-colors"><ArrowLeft size={14} aria-hidden="true" /> Back to People</Link>
         <header className="grid grid-cols-1 md:grid-cols-[16rem_1fr] lg:grid-cols-[20rem_1fr] gap-8 md:gap-10 lg:gap-14">
           <div className="relative aspect-4/5 w-56 md:w-full overflow-hidden rounded-lg bg-raised">
             <Image

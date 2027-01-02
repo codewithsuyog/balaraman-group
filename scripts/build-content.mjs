@@ -173,8 +173,6 @@ const stats = {
   publications: papers.length, citations: Number(pi.citations), hIndex: Number(pi.hIndex),
   // Counts granted numbers only; one entry can list two patents separated by ";"
   grantedUSPatents: patents.filter((p) => p.type === 'US patent').reduce((n, p) => n + p.number.split(';').length, 0),
-  phdCompleted: team.alumniPhd.length, phdPursuing: team.currentPhd.length, currentPostdocs: team.postdocs.length,
-  mscAlumni: team.alumniMsc.length, formerProjectFellows: team.alumniProjectFellows.length,
 };
 // Shape of each gallery photo (width divided by height), so the album can size it before it loads. Orientation 5 to 8 = lying on its side.
 for (const g of gallery) {
