@@ -1,9 +1,10 @@
 import Image from 'next/image';
+import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { FileText, Mail } from 'lucide-react';
 import { AnimatedCounter } from '@/components/ui/animated-counter';
 import { pi, piStats } from '../data';
-import { chipClass, pageMain } from '@/components/ui';
+import { chipClass, pageMain, SectionHeading } from '@/components/ui';
 import styles from './pi.module.css';
 
 // "2018 - 2022" in the form reads "2018–2022" on the page
@@ -11,20 +12,35 @@ const years = (text: string) => text.replace(/ - (?=\d)/, '–').replace(' - ', 
 
 const headingClass = 'text-3xl md:text-4xl text-foreground leading-tight mb-7';
 
-// One timeline for career, education and awards: date, a dot on the line, then the details
+// One timeline for career, education and awards: a line with a dot per entry, each entry a card headed by its date
 function Timeline({ items }: { items: { when: string; body: ReactNode }[] }) {
   return (
-    <ol>
+    <ol className="relative space-y-4 pl-8 before:absolute before:left-[7px] before:top-6 before:bottom-6 before:w-0.5 before:rounded-full before:bg-linear-to-b before:from-[var(--accent)] before:to-[var(--line)]">
       {items.map(({ when, body }, i) => (
-        <li key={when} className="group grid grid-cols-[7.25rem_1fr] sm:grid-cols-[8.75rem_1fr]">
-          <p className="pr-4 sm:pr-5 whitespace-nowrap text-right text-sm sm:text-base font-semibold text-accent tabular-nums leading-6">{when}</p>
-          <div className="relative border-l border-[var(--muted)]/40 pl-5 sm:pl-7 pb-7 group-last:pb-0">
-            <span aria-hidden="true" className={`absolute -left-[6.5px] top-1.5 size-3 rounded-full border-2 border-[var(--accent)] ${i === 0 ? 'bg-accent' : 'bg-background'}`} />
-            {body}
-          </div>
+        <li key={when} className="relative rounded-lg border border-line bg-surface px-5 py-4">
+          <span aria-hidden="true" className={`absolute -left-[33px] top-[1.375rem] size-4 rounded-full border-[3px] border-[var(--accent)] ring-4 ring-[var(--background)] ${i === 0 ? 'bg-accent' : 'bg-background'}`} />
+          {when && <p className="mb-1 font-serif text-xl font-semibold leading-7 text-accent lining-nums">{when}</p>}
+          {body}
         </li>
       ))}
     </ol>
+  );
+}
+
+// A titled row of figures: the publication record, and the people trained in the group
+function Figures({ id, title, link, items }: { id: string; title: string; link: { href: string; label: string }; items: [string, number][] }) {
+  return (
+    <section aria-labelledby={id}>
+      <SectionHeading id={id} className="mb-5" action={<Link href={link.href} className="shrink-0 text-accent hover:underline underline-offset-4">{link.label}</Link>}>{title}</SectionHeading>
+      <dl className={`grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-line bg-line ${items.length === 5 ? 'md:grid-cols-5' : 'md:grid-cols-4'}`}>
+        {items.map(([label, value]) => (
+          <div key={label} className="flex flex-col justify-between gap-1 bg-surface p-5 max-md:odd:last:col-span-2">
+            <dt className="text-sm text-muted">{label}</dt>
+            <dd className="text-3xl md:text-4xl font-medium tabular-nums text-foreground"><AnimatedCounter target={value} formatCommas /></dd>
+          </div>
+        ))}
+      </dl>
+    </section>
   );
 }
 
@@ -85,12 +101,12 @@ export default function PIPage() {
             />
           </div>
 
-          <div className="flex flex-col">
+          <div className="self-center">
             <p className="text-sm text-muted mb-3">Principal investigator</p>
             <h1 className="text-4xl lg:text-6xl text-foreground leading-[1.04] mb-3">Dr. Ekambaram Balaraman</h1>
             <p className="text-lg text-secondary mb-5">{pi.jobTitle}, {pi.department}, IISER Tirupati</p>
             <p className="text-lg lg:text-xl text-foreground leading-relaxed max-w-2xl mb-6">{pi.summary}</p>
-            <div className="flex flex-wrap gap-2 mb-8">
+            <div className="flex flex-wrap gap-2">
               <a href={pi.links.cv} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 h-10 px-4 rounded-lg bg-foreground text-background text-sm font-medium transition-opacity hover:opacity-90"><FileText size={16} aria-hidden="true" /> View CV</a>
               {[
                 { href: 'mailto:eb.raman@iisertirupati.ac.in', label: 'eb.raman@iisertirupati.ac.in', icon: <Mail size={16} aria-hidden="true" /> },
@@ -101,20 +117,23 @@ export default function PIPage() {
               ))}
             </div>
 
-            <dl className="mt-auto grid grid-cols-2 sm:flex sm:justify-between gap-x-6 gap-y-4 pt-5 border-t border-line">
-              {([['Publications', piStats.publications], ['Citations', piStats.citations], ['h-index', piStats.hIndex], ['US patents granted', piStats.grantedUSPatents]] as const).map(([label, value]) => (
-                <div key={label}>
-                  <dt className="text-sm text-muted">{label}</dt>
-                  <dd className="text-3xl font-medium tabular-nums text-foreground"><AnimatedCounter target={value} formatCommas /></dd>
-                </div>
-              ))}
-            </dl>
           </div>
         </header>
 
-        <p className="mt-8 text-sm text-secondary tabular-nums">
-          {piStats.phdCompleted} Ph.D. completed · {piStats.phdPursuing} Ph.D. pursuing · {piStats.currentPostdocs} current postdocs · {piStats.mscAlumni} M.Sc. thesis alumni · {piStats.formerProjectFellows} former project fellows
-        </p>
+        <div className="mt-14 md:mt-16 space-y-12">
+          <Figures
+            id="publications"
+            title="Publications"
+            link={{ href: '/publications', label: 'See all publications' }}
+            items={[['Publications', piStats.publications], ['Citations', piStats.citations], ['h-index', piStats.hIndex], ['US patents granted', piStats.grantedUSPatents]]}
+          />
+          <Figures
+            id="mentoring"
+            title="Students and researchers"
+            link={{ href: '/team', label: 'Meet the group' }}
+            items={[['Ph.D. completed', piStats.phdCompleted], ['Ph.D. pursuing', piStats.phdPursuing], ['Current postdocs', piStats.currentPostdocs], ['M.Sc. thesis alumni', piStats.mscAlumni], ['Former project fellows', piStats.formerProjectFellows]]}
+          />
+        </div>
 
         <div className="mt-14 md:mt-16 grid grid-cols-1 lg:grid-cols-2 gap-x-14 gap-y-14">
           <section aria-labelledby="career">
@@ -132,7 +151,7 @@ export default function PIPage() {
             <h2 id="honours" className={headingClass}>Honours and awards</h2>
             <Timeline items={awardYears} />
           </section>
-          <div className="space-y-14">
+          <div className="space-y-14 lg:sticky lg:top-28 lg:self-start">
             <section aria-labelledby="courses">
               <h2 id="courses" className={headingClass}>Courses taught</h2>
           <div className={styles.board}>
