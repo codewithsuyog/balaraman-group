@@ -32,7 +32,7 @@ export default function SiteNav() {
               href={link.href}
               aria-current={active ? 'page' : undefined}
               className={`relative px-[5px] sm:px-2 lg:px-3 py-1.5 lg:py-2 rounded-lg whitespace-nowrap transition-colors ${
-                active ? 'text-foreground' : 'text-secondary hover:text-foreground hover:bg-raised'
+                active ? 'text-accent' : 'text-foreground hover:bg-raised'
               }`}
             >
               {link.label}
