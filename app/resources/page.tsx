@@ -1,32 +1,19 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight, ArrowUpRight, FileText, FileDown, Database, Book, BookOpen, Search } from 'lucide-react';
-import { resourceGroups, type Resource, type ResourceGroup } from '../resources';
+import { ArrowLeft, ArrowRight, ArrowDown, ArrowUpRight, Check, Search, X } from 'lucide-react';
+import { linkSections, resourceGroups, type Resource, type ResourceGroup } from '../resources';
 import { guides, type Guide } from '../resource-guides';
 import { ResourceIllustration } from '@/components/ResourceIllustrations';
 import { PageHeader, cardHover, pageMain } from '@/components/ui';
 
-// "paper" for DOI links, otherwise the site's host name
+// Where a link goes, in words: "Paper", "PDF, epfl.ch" or the site's name
 const sourceOf = (url: string) => {
-  const host = new URL(url).hostname.replace(/^www\./, '');
-  return host === 'doi.org' ? 'paper' : host;
+  const { hostname, pathname } = new URL(url);
+  const host = hostname.replace(/^www\./, '');
+  if (host === 'doi.org') return 'Paper';
+  return pathname.toLowerCase().endsWith('.pdf') ? `PDF, ${host}` : host;
 };
-
-// Link type, worked out from the URL so new links get an icon automatically
-const DATABASE_HOSTS = ['pubchem.ncbi.nlm.nih.gov', 'sdbs.db.aist.go.jp', 'chemcalc.org', 'acsgcipr.org', 'reagents.acsgcipr.org', 'organicchemistrydata.org', 'glassware.cheminfo.org'];
-const BOOK_HOSTS = ['nap.nationalacademies.org'];
-const linkType = (url: string) => {
-  const u = new URL(url);
-  const host = u.hostname.replace(/^www\./, '');
-  if (u.pathname.toLowerCase().endsWith('.pdf')) return 'pdf';
-  if (host === 'doi.org') return 'paper';
-  if (BOOK_HOSTS.includes(host) || u.pathname.includes('/doi/book/')) return 'book';
-  if (DATABASE_HOSTS.includes(host)) return 'database';
-  return 'guide';
-};
-const TYPE_ICON = { paper: FileText, pdf: FileDown, database: Database, book: Book, guide: BookOpen } as const;
-const TYPE_LABEL = { paper: 'Paper', pdf: 'PDF', database: 'Database or tool', book: 'Book', guide: 'Guide' } as const;
 
 const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
@@ -39,56 +26,83 @@ function Mark({ text, q }: { text: string; q: string }) {
 
 function LinkList({ items, q = '' }: { items: Resource[]; q?: string }) {
   return (
-    <ul className="divide-y divide-[var(--line)] border-y border-line">
-      {items.map((item) => {
-        const t = linkType(item.url);
-        const Icon = TYPE_ICON[t];
-        return (
-          <li key={item.url}>
-            <a
-              href={item.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="group flex items-start justify-between gap-4 py-3.5 text-foreground hover:text-accent transition-colors"
-            >
-              <span className="flex items-start gap-2.5 leading-snug">
-                <Icon size={16} className="shrink-0 mt-0.5 text-muted group-hover:text-accent" aria-label={TYPE_LABEL[t]} role="img" />
-                <span><Mark text={item.title} q={q} /></span>
-              </span>
-              <span className="shrink-0 inline-flex items-center gap-1 font-mono text-xs text-muted group-hover:text-accent pt-1">
-                {sourceOf(item.url)} <ArrowUpRight size={12} aria-hidden="true" />
-              </span>
-            </a>
-          </li>
-        );
-      })}
+    <ul className="divide-y divide-[var(--line)]">
+      {items.map((item) => (
+        <li key={item.url}>
+          <a href={item.url} target="_blank" rel="noopener noreferrer" className="group flex items-start justify-between gap-4 py-3">
+            <span>
+              <span className="block leading-snug text-foreground group-hover:text-accent transition-colors"><Mark text={item.title} q={q} /></span>
+              <span className="block mt-1 text-sm text-muted break-words">{sourceOf(item.url)}</span>
+            </span>
+            <ArrowUpRight size={16} className="shrink-0 mt-1 text-muted group-hover:text-accent" aria-label="Opens in a new tab" role="img" />
+          </a>
+        </li>
+      ))}
     </ul>
   );
 }
 
+// "Amines streak: add 1% Et₃N" -> the part before the colon stands out, so a list can be scanned.
+// A colon inside brackets, as in "(CDCl₃: 7.26 ppm)", is not a lead.
+function Line({ text }: { text: string }) {
+  const at = text.indexOf(': ');
+  const lead = text.slice(0, at);
+  if (at < 0 || lead.split('(').length !== lead.split(')').length) return <>{text}</>;
+  return <><span className="font-medium text-foreground">{lead}:</span>{text.slice(at + 1)}</>;
+}
+
+const sectionTitle = 'font-serif font-semibold text-2xl md:text-3xl text-foreground leading-tight';
+const subTitle = 'text-base font-medium text-foreground';
+
 function GuideBlock({ guide }: { guide: Guide }) {
   return (
-    <div className="mb-8">
-      <p className="text-lg text-foreground leading-relaxed mb-6">{guide.summary}</p>
-      <h3 className="text-lg font-medium text-foreground mb-3">Key steps</h3>
-      <ol className="list-decimal pl-5 space-y-1.5 text-secondary leading-relaxed marker:text-muted marker:font-mono">
-        {guide.steps.map((x) => <li key={x}>{x}</li>)}
+    <section aria-labelledby="brief-title" className="rounded-lg bg-surface border border-line p-5 md:p-8">
+      <h3 id="brief-title" className={`${sectionTitle} mb-3`}>In brief</h3>
+      <p className="max-w-3xl text-lg text-foreground leading-relaxed">{guide.summary}</p>
+
+      <h4 className={`${subTitle} mt-8 mb-4`}>Key steps</h4>
+      <ol className="max-w-3xl space-y-3">
+        {guide.steps.map((x, i) => (
+          <li key={x} className="flex gap-3 text-secondary leading-relaxed">
+            <span aria-hidden="true" className="shrink-0 size-7 grid place-items-center rounded-full border border-line text-sm tabular-nums text-accent">{i + 1}</span>
+            <span><Line text={x} /></span>
+          </li>
+        ))}
       </ol>
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
-        <div>
-          <h3 className="text-lg font-medium text-foreground mb-3">Tips</h3>
-          <ul className="list-disc pl-5 space-y-1.5 text-secondary leading-relaxed marker:text-muted">
-            {guide.tips.map((x) => <li key={x}>{x}</li>)}
-          </ul>
-        </div>
-        <div>
-          <h3 className="text-lg font-medium text-foreground mb-3">Common mistakes</h3>
-          <ul className="list-disc pl-5 space-y-1.5 text-secondary leading-relaxed marker:text-muted">
-            {guide.mistakes.map((x) => <li key={x}>{x}</li>)}
-          </ul>
-        </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mt-8 pt-6 border-t border-line">
+        {([['Tips', guide.tips, Check, 'text-accent'], ['Common mistakes', guide.mistakes, X, 'text-muted']] as const).map(([title, lines, Icon, tone]) => (
+          <div key={title}>
+            <h4 className={`${subTitle} mb-4`}>{title}</h4>
+            <ul className="space-y-3">
+              {lines.map((x) => (
+                <li key={x} className="flex gap-3 text-secondary leading-relaxed">
+                  <Icon size={18} className={`shrink-0 mt-1 ${tone}`} aria-hidden="true" />
+                  <span><Line text={x} /></span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
       </div>
-    </div>
+    </section>
+  );
+}
+
+function MoreInformation({ items, ref }: { items: Resource[]; ref: React.Ref<HTMLHeadingElement> }) {
+  return (
+    <section aria-labelledby="more-title" className="mt-12">
+      <h3 id="more-title" ref={ref} tabIndex={-1} className={`${sectionTitle} mb-2 scroll-mt-32 outline-none!`}>More information</h3>
+      {linkSections.map((name) => {
+        const links = items.filter((i) => i.section === name);
+        return links.length > 0 && (
+          <div key={name} className="grid grid-cols-1 md:grid-cols-[11rem_1fr] gap-x-8 py-4 border-t border-line first-of-type:border-t-0">
+            <h4 className={`${subTitle} md:pt-3`}>{name}</h4>
+            <LinkList items={links} />
+          </div>
+        );
+      })}
+    </section>
   );
 }
 
@@ -142,7 +156,6 @@ function Overview() {
                     <ResourceIllustration id={g.id} className="size-10" />
                     <span className="min-w-0">
                       <span className="block text-sm font-medium leading-snug text-foreground group-hover:text-accent">{g.title}</span>
-                      <span className="block mt-0.5 text-xs text-muted">{g.items.length} links</span>
                     </span>
                   </a>
                 </li>
@@ -160,33 +173,29 @@ function Topic({ group, headingRef }: { group: ResourceGroup; headingRef: React.
   const at = ordered.indexOf(group);
   const prev = ordered[at - 1];
   const next = ordered[at + 1];
+  const moreRef = useRef<HTMLHeadingElement>(null);
   return (
-    <section aria-labelledby="topic-title" className="swap-in max-w-4xl">
+    <section aria-labelledby="topic-title" className="swap-in max-w-5xl">
       <a href="#topics" className={`${textLink} mb-4`}><ArrowLeft size={14} aria-hidden="true" /> All topics</a>
       <div className="flex items-start gap-5 mb-6">
         <div className="shrink-0 rounded-lg bg-surface border border-line p-3">
           <ResourceIllustration id={group.id} className="size-12" />
         </div>
         <div className="min-w-0">
-          <h2 id="topic-title" ref={headingRef} tabIndex={-1} className="text-3xl md:text-4xl text-foreground leading-[1] mb-2 outline-none">{group.title}</h2>
+          <h2 id="topic-title" ref={headingRef} tabIndex={-1} className="text-3xl md:text-4xl text-foreground leading-[1] mb-2 outline-none!">{group.title}</h2>
           <p className="text-secondary">{group.description}</p>
+          <button
+            type="button"
+            className={textLink}
+            onClick={() => { moreRef.current?.focus({ preventScroll: true }); moreRef.current?.scrollIntoView({ block: 'start' }); }}
+          >
+            More information <ArrowDown size={14} aria-hidden="true" />
+          </button>
         </div>
       </div>
 
       {guide && <GuideBlock guide={guide} />}
-      {guide && <h3 className="text-lg font-medium text-foreground mb-2">Further reading</h3>}
-      <LinkList items={group.items} />
-
-      <ul aria-label="Link types" className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted">
-        {(Object.keys(TYPE_ICON) as (keyof typeof TYPE_ICON)[]).map((k) => {
-          const LegendIcon = TYPE_ICON[k];
-          return (
-            <li key={k} className="inline-flex items-center gap-1.5">
-              <LegendIcon size={15} aria-hidden="true" /> {TYPE_LABEL[k]}
-            </li>
-          );
-        })}
-      </ul>
+      <MoreInformation items={group.items} ref={moreRef} />
 
       <nav aria-label="More topics" className="mt-10 pt-4 border-t border-line flex flex-wrap justify-between gap-x-6">
         {prev ? <a href={`#${prev.id}`} className={textLink}><ArrowLeft size={14} aria-hidden="true" /> {prev.title}</a> : <span />}
@@ -197,7 +206,6 @@ function Topic({ group, headingRef }: { group: ResourceGroup; headingRef: React.
 }
 
 export default function ResourcesPage() {
-  const total = resourceGroups.reduce((n, g) => n + g.items.length, 0);
   const [activeId, setActiveId] = useState<string | null>(null); // null = the overview
   const shownId = useRef<string | null>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
@@ -248,7 +256,7 @@ export default function ResourcesPage() {
           title="Resources"
           className="mb-8"
           intro={<>Practical references we use in the lab, from NMR impurity tables and column chromatography to Schlenk line technique and
-            catalysis tests. Open to everyone; {total} links in {resourceGroups.length} topics, checked every month.</>}
+            catalysis tests. Open to everyone.</>}
         />
 
         <div className="relative max-w-2xl mb-10">

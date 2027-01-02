@@ -23,7 +23,7 @@ Never edit `app/generated/`; `scripts/build-content.mjs` rewrites it. Field hint
 | News | New file `content/news/<YYYY-MM>-<short-title>.json` with `date`, `type` (Award, Joining, Milestone), `title`, `text`, `photos`. |
 | Citations, h-index, award, job title, CV | `content/pi.json`. Awards are newest first. |
 | Gallery photo | Photo in `public/images/gallery/`, entry at the **end** of `content/gallery.json`. |
-| Patents, Resources links | `content/patents.json`, `content/resources.json` (`"popular": true` = shown under Most used, 8 at most) |
+| Patents, Resources links | `content/patents.json`, `content/resources.json` (`"popular": true` = shown under Most used, 8 at most; `"section"` = its heading when the topic is open) |
 | Opening, Join text, instruments, funding | `content/lab.json` |
 | Research theme texts or a new theme | `app/research-themes.ts`; a new theme also needs both theme lists in `.pages.yml`. |
 

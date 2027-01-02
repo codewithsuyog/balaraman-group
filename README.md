@@ -23,7 +23,7 @@ it reads [AGENTS.md](AGENTS.md) for the steps. The lab's Word document "Website 
 | News | `content/news/` |
 | Gallery | `content/gallery.json` (newest last) |
 | Citations, h-index, awards, career, CV link | `content/pi.json` |
-| Patents, Resources links | `content/patents.json`, `content/resources.json` (`"popular": true` = shown under Most used, 8 at most) |
+| Patents, Resources links | `content/patents.json`, `content/resources.json` (`"popular": true` = shown under Most used, 8 at most; `"section"` = its heading when the topic is open) |
 | Join page, openings, instruments, funding | `content/lab.json` |
 | Photos | `public/images/` (JPG and PNG are fine) |
 | Research theme texts | `app/research-themes.ts` |

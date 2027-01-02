@@ -142,6 +142,8 @@ patents.forEach((p, i) => {
 const resources = read('resources.json') ?? [];
 for (const g of resources) need('resources.json', g, { id: 'Short name', category: 'Category', title: 'Title' }, `${g.title}: `);
 for (const g of resources) for (const item of g.items ?? []) { need('resources.json', item, { title: 'Title', url: 'Link' }, `${g.title}: `); link('resources.json', item.url, `${g.title}, "${item.title}"`); }
+const linkSections = ['Start here', 'How to', 'Fix a problem', 'Tables and tools', 'Papers and reviews']; // same list in app/resources.ts and .pages.yml
+for (const g of resources) for (const item of g.items ?? []) if (!linkSections.includes(item.section)) bad('resources.json', `${g.title}, "${item.title}": choose a Section (${linkSections.join(', ')})`);
 const popular = resources.flatMap((g) => g.items ?? []).filter((i) => i.popular === true).length;
 if (popular > 8) bad('resources.json', `${popular} links are ticked "Most used"; 8 is the most that fit. Untick some.`);
 

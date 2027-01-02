@@ -8,31 +8,38 @@
       {
         "title": "NMR shifts of trace impurities in organometallic solvents (Fulmer 2010)",
         "url": "https://doi.org/10.1021/om100106e",
+        "section": "Tables and tools",
         "popular": true
       },
       {
         "title": "NMR shifts of trace impurities, industrial solvents (Babij 2016)",
-        "url": "https://doi.org/10.1021/acs.oprd.5b00417"
+        "url": "https://doi.org/10.1021/acs.oprd.5b00417",
+        "section": "Tables and tools"
       },
       {
         "title": "NMR shifts of common lab solvents as trace impurities (Gottlieb 1997)",
-        "url": "https://doi.org/10.1021/jo971176v"
+        "url": "https://doi.org/10.1021/jo971176v",
+        "section": "Tables and tools"
       },
       {
         "title": "Hans Reich NMR collection (1H, 13C, 19F, 31P, coupling constants)",
-        "url": "https://organicchemistrydata.org/hansreich/resources/nmr/"
+        "url": "https://organicchemistrydata.org/hansreich/resources/nmr/",
+        "section": "Tables and tools"
       },
       {
         "title": "How to take a good 1H NMR spectrum",
-        "url": "https://www.chem.rochester.edu/notvoodoo/pages/how_to.php?page=nmr_spectrum"
+        "url": "https://www.chem.rochester.edu/notvoodoo/pages/how_to.php?page=nmr_spectrum",
+        "section": "How to"
       },
       {
         "title": "Troubleshooting 1H NMR spectra",
-        "url": "https://www.chem.rochester.edu/notvoodoo/pages/troubleshooting.php?page=proton_nmr"
+        "url": "https://www.chem.rochester.edu/notvoodoo/pages/troubleshooting.php?page=proton_nmr",
+        "section": "Fix a problem"
       },
       {
         "title": "Quantitative 1H NMR and purity (Pauli 2014)",
-        "url": "https://doi.org/10.1021/jm500734a"
+        "url": "https://doi.org/10.1021/jm500734a",
+        "section": "Papers and reviews"
       }
     ]
   },
@@ -44,31 +51,38 @@
     "items": [
       {
         "title": "Characterizing new compounds",
-        "url": "https://www.chem.rochester.edu/notvoodoo/pages/tips.php?page=characterization"
+        "url": "https://www.chem.rochester.edu/notvoodoo/pages/tips.php?page=characterization",
+        "section": "Start here"
       },
       {
         "title": "Spectral Database for Organic Compounds (SDBS)",
-        "url": "https://sdbs.db.aist.go.jp/"
+        "url": "https://sdbs.db.aist.go.jp/",
+        "section": "Tables and tools"
       },
       {
         "title": "Common contaminants in mass spectrometry (Keller 2008)",
-        "url": "https://doi.org/10.1016/j.aca.2008.04.043"
+        "url": "https://doi.org/10.1016/j.aca.2008.04.043",
+        "section": "Papers and reviews"
       },
       {
         "title": "Isotope pattern and exact mass calculator (ChemCalc)",
-        "url": "https://www.chemcalc.org/"
+        "url": "https://www.chemcalc.org/",
+        "section": "Tables and tools"
       },
       {
         "title": "Elemental analysis expectations for organometallics (editorial 2016)",
-        "url": "https://doi.org/10.1021/acs.organomet.6b00720"
+        "url": "https://doi.org/10.1021/acs.organomet.6b00720",
+        "section": "Papers and reviews"
       },
       {
         "title": "Growing crystals for X-ray",
-        "url": "https://www.chem.rochester.edu/notvoodoo/pages/how_to.php?page=xray_crystals"
+        "url": "https://www.chem.rochester.edu/notvoodoo/pages/how_to.php?page=xray_crystals",
+        "section": "How to"
       },
       {
         "title": "Single crystal growth of small molecules (Spingler 2012)",
-        "url": "https://doi.org/10.1039/C1CE05624G"
+        "url": "https://doi.org/10.1039/C1CE05624G",
+        "section": "Papers and reviews"
       }
     ]
   },
@@ -80,47 +94,58 @@
     "items": [
       {
         "title": "Column chromatography: the basics",
-        "url": "https://chem.libretexts.org/Bookshelves/Organic_Chemistry/Organic_Chemistry_Lab_Techniques_(Nichols)/02%3A_Chromatography/2.04%3A_Column_Chromatography"
+        "url": "https://chem.libretexts.org/Bookshelves/Organic_Chemistry/Organic_Chemistry_Lab_Techniques_(Nichols)/02%3A_Chromatography/2.04%3A_Column_Chromatography",
+        "section": "Start here"
       },
       {
         "title": "Manual (gravity) columns: packing, loading and eluting",
-        "url": "https://chem.libretexts.org/Bookshelves/Organic_Chemistry/Organic_Chemistry_Lab_Techniques_(Nichols)/02%3A_Chromatography/2.04%3A_Column_Chromatography/2.4A%3A_Macroscale_Columns"
+        "url": "https://chem.libretexts.org/Bookshelves/Organic_Chemistry/Organic_Chemistry_Lab_Techniques_(Nichols)/02%3A_Chromatography/2.04%3A_Column_Chromatography/2.4A%3A_Macroscale_Columns",
+        "section": "How to"
       },
       {
         "title": "Pipette (microscale) columns",
-        "url": "https://chem.libretexts.org/Bookshelves/Organic_Chemistry/Organic_Chemistry_Lab_Techniques_(Nichols)/02%3A_Chromatography/2.04%3A_Column_Chromatography/2.4B%3A_Microscale_(Pipette)_Columns"
+        "url": "https://chem.libretexts.org/Bookshelves/Organic_Chemistry/Organic_Chemistry_Lab_Techniques_(Nichols)/02%3A_Chromatography/2.04%3A_Column_Chromatography/2.4B%3A_Microscale_(Pipette)_Columns",
+        "section": "How to"
       },
       {
         "title": "Choosing the stationary phase",
-        "url": "https://www.chem.rochester.edu/notvoodoo/pages/chromatography.php?page=solid_phase"
+        "url": "https://www.chem.rochester.edu/notvoodoo/pages/chromatography.php?page=solid_phase",
+        "section": "How to"
       },
       {
         "title": "Solvent systems for columns",
-        "url": "https://www.chem.rochester.edu/notvoodoo/pages/chromatography.php?page=solvent_systems"
+        "url": "https://www.chem.rochester.edu/notvoodoo/pages/chromatography.php?page=solvent_systems",
+        "section": "How to"
       },
       {
         "title": "Flash chromatography: the original method (Still 1978)",
-        "url": "https://doi.org/10.1021/jo00408a041"
+        "url": "https://doi.org/10.1021/jo00408a041",
+        "section": "Papers and reviews"
       },
       {
         "title": "How to run a flash column",
-        "url": "https://www.chem.rochester.edu/notvoodoo/pages/chromatography.php?page=flash_column"
+        "url": "https://www.chem.rochester.edu/notvoodoo/pages/chromatography.php?page=flash_column",
+        "section": "How to"
       },
       {
         "title": "Tips for flash column chromatography",
-        "url": "https://www.chem.rochester.edu/notvoodoo/pages/chromatography.php?page=flash_column_tips"
+        "url": "https://www.chem.rochester.edu/notvoodoo/pages/chromatography.php?page=flash_column_tips",
+        "section": "How to"
       },
       {
         "title": "Troubleshooting column chromatography",
-        "url": "https://www.chem.rochester.edu/notvoodoo/pages/chromatography.php?page=flash_column_troubleshooting"
+        "url": "https://www.chem.rochester.edu/notvoodoo/pages/chromatography.php?page=flash_column_troubleshooting",
+        "section": "Fix a problem"
       },
       {
         "title": "Common column chromatography mistakes",
-        "url": "https://www.chem.rochester.edu/notvoodoo/pages/rookie_mistakes.php?page=column_chromatography"
+        "url": "https://www.chem.rochester.edu/notvoodoo/pages/rookie_mistakes.php?page=column_chromatography",
+        "section": "Fix a problem"
       },
       {
         "title": "Reverse-phase (C18) columns for polar compounds (PDF)",
-        "url": "https://www.chem.rochester.edu/notvoodoo/documents/C18-RP-FC-Procedure.pdf"
+        "url": "https://www.chem.rochester.edu/notvoodoo/documents/C18-RP-FC-Procedure.pdf",
+        "section": "How to"
       }
     ]
   },
@@ -132,20 +157,24 @@
     "items": [
       {
         "title": "Thin layer chromatography: the basics",
-        "url": "https://chem.libretexts.org/Bookshelves/Organic_Chemistry/Organic_Chemistry_Lab_Techniques_(Nichols)/02%3A_Chromatography/2.03%3A_Thin_Layer_Chromatography_(TLC)"
+        "url": "https://chem.libretexts.org/Bookshelves/Organic_Chemistry/Organic_Chemistry_Lab_Techniques_(Nichols)/02%3A_Chromatography/2.03%3A_Thin_Layer_Chromatography_(TLC)",
+        "section": "Start here"
       },
       {
         "title": "TLC stains and dips",
         "url": "https://www.chem.rochester.edu/notvoodoo/pages/magic_formulas.php?page=tlc_stains",
+        "section": "How to",
         "popular": true
       },
       {
         "title": "Troubleshooting TLC",
-        "url": "https://www.chem.rochester.edu/notvoodoo/pages/chromatography.php?page=tlc_troubleshooting"
+        "url": "https://www.chem.rochester.edu/notvoodoo/pages/chromatography.php?page=tlc_troubleshooting",
+        "section": "Fix a problem"
       },
       {
         "title": "How to run a preparative TLC",
-        "url": "https://www.chem.rochester.edu/notvoodoo/pages/chromatography.php?page=run_prep_tlc"
+        "url": "https://www.chem.rochester.edu/notvoodoo/pages/chromatography.php?page=run_prep_tlc",
+        "section": "How to"
       }
     ]
   },
@@ -157,35 +186,43 @@
     "items": [
       {
         "title": "How to quench a reaction",
-        "url": "https://www.chem.rochester.edu/notvoodoo/pages/reaction.php?page=quench"
+        "url": "https://www.chem.rochester.edu/notvoodoo/pages/reaction.php?page=quench",
+        "section": "How to"
       },
       {
         "title": "Workup tips",
-        "url": "https://www.chem.rochester.edu/notvoodoo/pages/workup.php?page=workup_tips"
+        "url": "https://www.chem.rochester.edu/notvoodoo/pages/workup.php?page=workup_tips",
+        "section": "Start here"
       },
       {
         "title": "Breaking emulsions",
-        "url": "https://www.chem.rochester.edu/notvoodoo/pages/workup.php?page=manage_emulsion"
+        "url": "https://www.chem.rochester.edu/notvoodoo/pages/workup.php?page=manage_emulsion",
+        "section": "Fix a problem"
       },
       {
         "title": "Drying agents and methods",
-        "url": "https://www.chem.rochester.edu/notvoodoo/pages/tips.php?page=drying_methods"
+        "url": "https://www.chem.rochester.edu/notvoodoo/pages/tips.php?page=drying_methods",
+        "section": "How to"
       },
       {
         "title": "Removing DMF or DMSO",
-        "url": "https://www.chem.rochester.edu/notvoodoo/pages/workup.php?page=workup_dmf_dmso"
+        "url": "https://www.chem.rochester.edu/notvoodoo/pages/workup.php?page=workup_dmf_dmso",
+        "section": "Fix a problem"
       },
       {
         "title": "Removing triphenylphosphine oxide",
-        "url": "https://www.chem.rochester.edu/notvoodoo/pages/workup.php?page=removing_tpp"
+        "url": "https://www.chem.rochester.edu/notvoodoo/pages/workup.php?page=removing_tpp",
+        "section": "Fix a problem"
       },
       {
         "title": "Aluminium hydride workups",
-        "url": "https://www.chem.rochester.edu/notvoodoo/pages/workup.php?page=aluminum_hydride_reduction"
+        "url": "https://www.chem.rochester.edu/notvoodoo/pages/workup.php?page=aluminum_hydride_reduction",
+        "section": "How to"
       },
       {
         "title": "DCC coupling workups",
-        "url": "https://www.chem.rochester.edu/notvoodoo/pages/workup.php?page=dcc_coupling"
+        "url": "https://www.chem.rochester.edu/notvoodoo/pages/workup.php?page=dcc_coupling",
+        "section": "How to"
       }
     ]
   },
@@ -197,23 +234,28 @@
     "items": [
       {
         "title": "Recrystallization: how to",
-        "url": "https://www.chem.rochester.edu/notvoodoo/pages/purification.php?page=purify_crystallization"
+        "url": "https://www.chem.rochester.edu/notvoodoo/pages/purification.php?page=purify_crystallization",
+        "section": "How to"
       },
       {
         "title": "Recrystallization: tips and tricks",
-        "url": "https://www.chem.rochester.edu/notvoodoo/pages/purification.php?page=crystallization"
+        "url": "https://www.chem.rochester.edu/notvoodoo/pages/purification.php?page=crystallization",
+        "section": "How to"
       },
       {
         "title": "Distillation at reduced pressure",
-        "url": "https://www.chem.rochester.edu/notvoodoo/pages/purification.php?page=reduced_pressures"
+        "url": "https://www.chem.rochester.edu/notvoodoo/pages/purification.php?page=reduced_pressures",
+        "section": "How to"
       },
       {
         "title": "Working with oily compounds",
-        "url": "https://www.chem.rochester.edu/notvoodoo/pages/tips.php?page=work_with_oils"
+        "url": "https://www.chem.rochester.edu/notvoodoo/pages/tips.php?page=work_with_oils",
+        "section": "Fix a problem"
       },
       {
         "title": "Working with volatile compounds",
-        "url": "https://www.chem.rochester.edu/notvoodoo/pages/tips.php?page=volatile_compounds"
+        "url": "https://www.chem.rochester.edu/notvoodoo/pages/tips.php?page=volatile_compounds",
+        "section": "Fix a problem"
       }
     ]
   },
@@ -225,43 +267,53 @@
     "items": [
       {
         "title": "How to run a reaction: a roadmap",
-        "url": "https://www.chem.rochester.edu/notvoodoo/pages/how_to.php?page=roadmap"
+        "url": "https://www.chem.rochester.edu/notvoodoo/pages/how_to.php?page=roadmap",
+        "section": "Start here"
       },
       {
         "title": "Choosing glassware: flasks and vessels",
-        "url": "https://www.chem.rochester.edu/notvoodoo/pages/tips.php?page=reaction_vessels"
+        "url": "https://www.chem.rochester.edu/notvoodoo/pages/tips.php?page=reaction_vessels",
+        "section": "How to"
       },
       {
         "title": "Glassware builder: assemble distillation, reflux and Soxhlet setups (interactive)",
-        "url": "https://glassware.cheminfo.org/"
+        "url": "https://glassware.cheminfo.org/",
+        "section": "Tables and tools"
       },
       {
         "title": "Weighing reactants and reagents",
-        "url": "https://www.chem.rochester.edu/notvoodoo/pages/troubleshooting.php?page=weighing"
+        "url": "https://www.chem.rochester.edu/notvoodoo/pages/troubleshooting.php?page=weighing",
+        "section": "How to"
       },
       {
         "title": "Adding reagents",
-        "url": "https://www.chem.rochester.edu/notvoodoo/pages/reagents.php?page=add_reagents"
+        "url": "https://www.chem.rochester.edu/notvoodoo/pages/reagents.php?page=add_reagents",
+        "section": "How to"
       },
       {
         "title": "Using syringes",
-        "url": "https://www.chem.rochester.edu/notvoodoo/pages/tips.php?page=use_syringe"
+        "url": "https://www.chem.rochester.edu/notvoodoo/pages/tips.php?page=use_syringe",
+        "section": "How to"
       },
       {
         "title": "Stirring",
-        "url": "https://www.chem.rochester.edu/notvoodoo/pages/tips.php?page=stirring"
+        "url": "https://www.chem.rochester.edu/notvoodoo/pages/tips.php?page=stirring",
+        "section": "How to"
       },
       {
         "title": "Heating reactions",
-        "url": "https://www.chem.rochester.edu/notvoodoo/pages/magic_formulas.php?page=heating_reactions"
+        "url": "https://www.chem.rochester.edu/notvoodoo/pages/magic_formulas.php?page=heating_reactions",
+        "section": "How to"
       },
       {
         "title": "Heating and cooling baths",
-        "url": "https://www.chem.rochester.edu/notvoodoo/pages/tips.php?page=heating_and_cooling"
+        "url": "https://www.chem.rochester.edu/notvoodoo/pages/tips.php?page=heating_and_cooling",
+        "section": "How to"
       },
       {
         "title": "Adding CO₂ to a reaction",
-        "url": "https://www.chem.rochester.edu/notvoodoo/pages/how_to.php?page=add_co2"
+        "url": "https://www.chem.rochester.edu/notvoodoo/pages/how_to.php?page=add_co2",
+        "section": "How to"
       }
     ]
   },
@@ -274,53 +326,65 @@
       {
         "title": "Schlenk line survival guide (vacuum, cold trap, cannula, freeze-pump-thaw)",
         "url": "https://schlenklinesurvivalguide.com/",
+        "section": "Start here",
         "popular": true
       },
       {
         "title": "The Schlenk line survival guide as one PDF (60 MB, free)",
-        "url": "https://schlenklinesurvivalguide.wordpress.com/wp-content/uploads/2020/11/the-schlenk-line-survival-guide.pdf"
+        "url": "https://schlenklinesurvivalguide.wordpress.com/wp-content/uploads/2020/11/the-schlenk-line-survival-guide.pdf",
+        "section": "Start here"
       },
       {
         "title": "An illustrated guide to Schlenk line techniques (Borys 2023)",
         "url": "https://doi.org/10.1021/acs.organomet.2c00535",
+        "section": "Papers and reviews",
         "popular": true
       },
       {
         "title": "Tips and tricks for the lab: air-sensitive techniques, part 2 (ChemistryViews)",
-        "url": "https://www.chemistryviews.org/details/education/4308331/Tips_and_Tricks_for_the_Lab_Air-Sensitive_Techniques_2/"
+        "url": "https://www.chemistryviews.org/details/education/4308331/Tips_and_Tricks_for_the_Lab_Air-Sensitive_Techniques_2/",
+        "section": "Start here"
       },
       {
         "title": "Setting up a vacuum apparatus and trap",
-        "url": "https://www.chem.rochester.edu/notvoodoo/pages/how_to.php?page=vacuum_trap"
+        "url": "https://www.chem.rochester.edu/notvoodoo/pages/how_to.php?page=vacuum_trap",
+        "section": "How to"
       },
       {
         "title": "Vacuum apparatus mistakes",
-        "url": "https://www.chem.rochester.edu/notvoodoo/pages/rookie_mistakes.php?page=vacuum_apparatus"
+        "url": "https://www.chem.rochester.edu/notvoodoo/pages/rookie_mistakes.php?page=vacuum_apparatus",
+        "section": "Fix a problem"
       },
       {
         "title": "Degassing solvents",
-        "url": "https://www.chem.rochester.edu/notvoodoo/pages/how_to.php?page=degas_solvents"
+        "url": "https://www.chem.rochester.edu/notvoodoo/pages/how_to.php?page=degas_solvents",
+        "section": "How to"
       },
       {
         "title": "Safe solvent purification systems (Pangborn 1996)",
-        "url": "https://doi.org/10.1021/om9503712"
+        "url": "https://doi.org/10.1021/om9503712",
+        "section": "Papers and reviews"
       },
       {
         "title": "Drying organic solvents: which desiccant works best (Williams 2010)",
         "url": "https://doi.org/10.1021/jo101589h",
+        "section": "Papers and reviews",
         "popular": true
       },
       {
         "title": "Handling air-sensitive reagents (Sigma-Aldrich AL-134)",
-        "url": "https://www.sigmaaldrich.com/US/en/technical-documents/technical-article/chemistry-and-synthesis/reaction-design-and-optimization/handling-air-sensitive-reagents"
+        "url": "https://www.sigmaaldrich.com/US/en/technical-documents/technical-article/chemistry-and-synthesis/reaction-design-and-optimization/handling-air-sensitive-reagents",
+        "section": "How to"
       },
       {
         "title": "Titrating alkyllithiums",
-        "url": "https://www.chem.rochester.edu/notvoodoo/pages/how_to.php?page=titrate_alkyllithiums"
+        "url": "https://www.chem.rochester.edu/notvoodoo/pages/how_to.php?page=titrate_alkyllithiums",
+        "section": "How to"
       },
       {
         "title": "Safe handling of organolithium reagents (Schwindeman 2014)",
-        "url": "https://doi.org/10.1016/j.jchas.2014.01.003"
+        "url": "https://doi.org/10.1016/j.jchas.2014.01.003",
+        "section": "Papers and reviews"
       }
     ]
   },
@@ -332,27 +396,33 @@
     "items": [
       {
         "title": "Gloveboxes: how they work and good practice (Schlenk Line Survival Guide)",
-        "url": "https://schlenklinesurvivalguide.com/gloveboxes/"
+        "url": "https://schlenklinesurvivalguide.com/gloveboxes/",
+        "section": "Start here"
       },
       {
         "title": "Glovebox safety guidelines and best practices (EPFL, PDF)",
-        "url": "https://www.epfl.ch/labs/lsci/wp-content/uploads/2022/07/Glovebox-mandatory-guidelines-and-best-practices_ENG_Feb2022.pdf"
+        "url": "https://www.epfl.ch/labs/lsci/wp-content/uploads/2022/07/Glovebox-mandatory-guidelines-and-best-practices_ENG_Feb2022.pdf",
+        "section": "Start here"
       },
       {
         "title": "Glovebox guidelines: antechamber, solvents, sensors (University of Houston, PDF)",
-        "url": "https://nsmn1.uh.edu/miljanic/Glovebox.pdf"
+        "url": "https://nsmn1.uh.edu/miljanic/Glovebox.pdf",
+        "section": "How to"
       },
       {
         "title": "Glovebox operation SOP (Michigan State University, PDF)",
-        "url": "https://www2.chemistry.msu.edu/faculty/mccusker/SOPs/SOP-Glovebox%20Operation.pdf"
+        "url": "https://www2.chemistry.msu.edu/faculty/mccusker/SOPs/SOP-Glovebox%20Operation.pdf",
+        "section": "How to"
       },
       {
         "title": "Glovebox manual: purifier, regeneration, maintenance (UNC RISE, PDF)",
-        "url": "https://mscore.web.unc.edu/wp-content/uploads/sites/10018/2020/04/JanusManual_v4.pdf"
+        "url": "https://mscore.web.unc.edu/wp-content/uploads/sites/10018/2020/04/JanusManual_v4.pdf",
+        "section": "How to"
       },
       {
         "title": "Glovebox operation and emergency shutdown (Purdue chemical hygiene plan, PDF)",
-        "url": "https://www.chem.purdue.edu/chemsafety/CHP/2014/BartCHPFall2014CHPpt3.pdf"
+        "url": "https://www.chem.purdue.edu/chemsafety/CHP/2014/BartCHPFall2014CHPpt3.pdf",
+        "section": "How to"
       }
     ]
   },
@@ -364,27 +434,33 @@
     "items": [
       {
         "title": "Choosing an oxidant",
-        "url": "https://www.chem.rochester.edu/notvoodoo/pages/reagents.php?page=oxidations"
+        "url": "https://www.chem.rochester.edu/notvoodoo/pages/reagents.php?page=oxidations",
+        "section": "How to"
       },
       {
         "title": "Preparing LDA",
-        "url": "https://www.chem.rochester.edu/notvoodoo/pages/reagents.php?page=prepare_lda"
+        "url": "https://www.chem.rochester.edu/notvoodoo/pages/reagents.php?page=prepare_lda",
+        "section": "How to"
       },
       {
         "title": "Preparing Jones reagent",
-        "url": "https://www.chem.rochester.edu/notvoodoo/pages/reagents.php?page=prepare_jones"
+        "url": "https://www.chem.rochester.edu/notvoodoo/pages/reagents.php?page=prepare_jones",
+        "section": "How to"
       },
       {
         "title": "Activating and using molecular sieves",
-        "url": "https://www.chem.rochester.edu/notvoodoo/pages/reagents.php?page=molecular_sieves"
+        "url": "https://www.chem.rochester.edu/notvoodoo/pages/reagents.php?page=molecular_sieves",
+        "section": "How to"
       },
       {
         "title": "Choosing protecting groups",
-        "url": "https://www.chem.rochester.edu/notvoodoo/pages/tips.php?page=protecting_groups"
+        "url": "https://www.chem.rochester.edu/notvoodoo/pages/tips.php?page=protecting_groups",
+        "section": "How to"
       },
       {
         "title": "Working with thiols",
-        "url": "https://www.chem.rochester.edu/notvoodoo/pages/how_to.php?page=work_with_thiols"
+        "url": "https://www.chem.rochester.edu/notvoodoo/pages/how_to.php?page=work_with_thiols",
+        "section": "How to"
       }
     ]
   },
@@ -396,31 +472,38 @@
     "items": [
       {
         "title": "Improving your yield",
-        "url": "https://www.chem.rochester.edu/notvoodoo/pages/how_to.php?page=improve_yield"
+        "url": "https://www.chem.rochester.edu/notvoodoo/pages/how_to.php?page=improve_yield",
+        "section": "Fix a problem"
       },
       {
         "title": "When a reaction won't reproduce",
-        "url": "https://www.chem.rochester.edu/notvoodoo/pages/troubleshooting.php?page=cant_reproduce"
+        "url": "https://www.chem.rochester.edu/notvoodoo/pages/troubleshooting.php?page=cant_reproduce",
+        "section": "Fix a problem"
       },
       {
         "title": "Keeping records",
-        "url": "https://www.chem.rochester.edu/notvoodoo/pages/tips.php?page=recordkeeping"
+        "url": "https://www.chem.rochester.edu/notvoodoo/pages/tips.php?page=recordkeeping",
+        "section": "How to"
       },
       {
         "title": "Labels and bookkeeping mistakes",
-        "url": "https://www.chem.rochester.edu/notvoodoo/pages/rookie_mistakes.php?page=labels_and_bookkeeping"
+        "url": "https://www.chem.rochester.edu/notvoodoo/pages/rookie_mistakes.php?page=labels_and_bookkeeping",
+        "section": "Fix a problem"
       },
       {
         "title": "Storing reagents",
-        "url": "https://www.chem.rochester.edu/notvoodoo/pages/how_to.php?page=reagent_tips"
+        "url": "https://www.chem.rochester.edu/notvoodoo/pages/how_to.php?page=reagent_tips",
+        "section": "How to"
       },
       {
         "title": "Cleaning glassware: everyday methods",
-        "url": "https://www.chem.rochester.edu/notvoodoo/pages/how_to.php?page=clean_glassware"
+        "url": "https://www.chem.rochester.edu/notvoodoo/pages/how_to.php?page=clean_glassware",
+        "section": "How to"
       },
       {
         "title": "Cleaning glassware: tough jobs",
-        "url": "https://www.chem.rochester.edu/notvoodoo/pages/magic_formulas.php?page=aqua_regia"
+        "url": "https://www.chem.rochester.edu/notvoodoo/pages/magic_formulas.php?page=aqua_regia",
+        "section": "How to"
       }
     ]
   },
@@ -432,39 +515,48 @@
     "items": [
       {
         "title": "Prudent Practices in the Laboratory (free book)",
-        "url": "https://nap.nationalacademies.org/catalog/12654"
+        "url": "https://nap.nationalacademies.org/catalog/12654",
+        "section": "Start here"
       },
       {
         "title": "ACS: Hazard assessment tools for labs",
-        "url": "https://institute.acs.org/acs-center/lab-safety/hazard-assessment/tools.html"
+        "url": "https://institute.acs.org/acs-center/lab-safety/hazard-assessment/tools.html",
+        "section": "Tables and tools"
       },
       {
         "title": "PubChem laboratory chemical safety summaries",
-        "url": "https://pubchem.ncbi.nlm.nih.gov/"
+        "url": "https://pubchem.ncbi.nlm.nih.gov/",
+        "section": "Tables and tools"
       },
       {
         "title": "Hazards of laboratory-scale hydrogenations (Chandra 2016)",
-        "url": "https://doi.org/10.1016/j.jchas.2015.10.019"
+        "url": "https://doi.org/10.1016/j.jchas.2015.10.019",
+        "section": "Papers and reviews"
       },
       {
         "title": "Working under pressure: common mistakes",
-        "url": "https://www.chem.rochester.edu/notvoodoo/pages/rookie_mistakes.php?page=under_pressure"
+        "url": "https://www.chem.rochester.edu/notvoodoo/pages/rookie_mistakes.php?page=under_pressure",
+        "section": "Fix a problem"
       },
       {
         "title": "Pyrophoric reagents and fire",
-        "url": "https://www.chem.rochester.edu/notvoodoo/pages/collective_wisdom.php?page=pyrophoric_reagents"
+        "url": "https://www.chem.rochester.edu/notvoodoo/pages/collective_wisdom.php?page=pyrophoric_reagents",
+        "section": "How to"
       },
       {
         "title": "Toxic reagents and solvents",
-        "url": "https://www.chem.rochester.edu/notvoodoo/pages/collective_wisdom.php?page=toxic_reagents"
+        "url": "https://www.chem.rochester.edu/notvoodoo/pages/collective_wisdom.php?page=toxic_reagents",
+        "section": "How to"
       },
       {
         "title": "Dealing with spills",
-        "url": "https://www.chem.rochester.edu/notvoodoo/pages/rookie_mistakes.php?page=spills"
+        "url": "https://www.chem.rochester.edu/notvoodoo/pages/rookie_mistakes.php?page=spills",
+        "section": "Fix a problem"
       },
       {
         "title": "Cuts, burns and inhalations",
-        "url": "https://www.chem.rochester.edu/notvoodoo/pages/rookie_mistakes.php?page=ouch"
+        "url": "https://www.chem.rochester.edu/notvoodoo/pages/rookie_mistakes.php?page=ouch",
+        "section": "Fix a problem"
       }
     ]
   },
@@ -476,19 +568,23 @@
     "items": [
       {
         "title": "CHEM21 solvent selection guide (Prat 2016)",
-        "url": "https://doi.org/10.1039/C5GC01008J"
+        "url": "https://doi.org/10.1039/C5GC01008J",
+        "section": "Papers and reviews"
       },
       {
         "title": "ACS GCI Pharmaceutical Roundtable solvent tool",
-        "url": "https://acsgcipr.org/tools/solvent-tool/"
+        "url": "https://acsgcipr.org/tools/solvent-tool/",
+        "section": "Tables and tools"
       },
       {
         "title": "ACS GCI reagent guides",
-        "url": "https://reagents.acsgcipr.org/"
+        "url": "https://reagents.acsgcipr.org/",
+        "section": "Tables and tools"
       },
       {
         "title": "Solvent polarity table",
-        "url": "https://www.chem.rochester.edu/notvoodoo/pages/reagents.php?page=solvent_polarity"
+        "url": "https://www.chem.rochester.edu/notvoodoo/pages/reagents.php?page=solvent_polarity",
+        "section": "Tables and tools"
       }
     ]
   },
@@ -500,27 +596,33 @@
     "items": [
       {
         "title": "Homogeneous or heterogeneous? Distinguishing true catalysts (Widegren 2003)",
-        "url": "https://doi.org/10.1016/S1381-1169(02)00728-8"
+        "url": "https://doi.org/10.1016/S1381-1169(02)00728-8",
+        "section": "Papers and reviews"
       },
       {
         "title": "Leaching and the hot filtration test (Sheldon 1998)",
-        "url": "https://doi.org/10.1021/ar9700163"
+        "url": "https://doi.org/10.1021/ar9700163",
+        "section": "Papers and reviews"
       },
       {
         "title": "Turning over definitions: TON and TOF (Kozuch 2012)",
-        "url": "https://doi.org/10.1021/cs3005264"
+        "url": "https://doi.org/10.1021/cs3005264",
+        "section": "Papers and reviews"
       },
       {
         "title": "Kinetic isotope effects in C-H activation (Simmons 2012)",
-        "url": "https://doi.org/10.1002/anie.201107334"
+        "url": "https://doi.org/10.1002/anie.201107334",
+        "section": "Papers and reviews"
       },
       {
         "title": "Steric effects of phosphine ligands (Tolman 1977)",
-        "url": "https://doi.org/10.1021/cr60307a002"
+        "url": "https://doi.org/10.1021/cr60307a002",
+        "section": "Papers and reviews"
       },
       {
         "title": "Kinetics for synthetic chemists (Collum group resources)",
-        "url": "https://collum.chem.cornell.edu/"
+        "url": "https://collum.chem.cornell.edu/",
+        "section": "Start here"
       }
     ]
   },
@@ -533,20 +635,24 @@
       {
         "title": "Bordwell and Evans pKa tables",
         "url": "https://organicchemistrydata.org/hansreich/resources/pka/",
+        "section": "Tables and tools",
         "popular": true
       },
       {
         "title": "Hammett substituent constants (Hansch 1991)",
-        "url": "https://doi.org/10.1021/cr00002a004"
+        "url": "https://doi.org/10.1021/cr00002a004",
+        "section": "Papers and reviews"
       },
       {
         "title": "ACS Division of Organic Chemistry data collection",
         "url": "https://organicchemistrydata.org/",
+        "section": "Tables and tools",
         "popular": true
       },
       {
         "title": "Cooling bath temperatures",
         "url": "https://en.wikipedia.org/wiki/List_of_cooling_baths",
+        "section": "Tables and tools",
         "popular": true
       }
     ]
@@ -559,15 +665,18 @@
     "items": [
       {
         "title": "The Hitchhiker's Guide to Flow Chemistry (Plutschack 2017)",
-        "url": "https://doi.org/10.1021/acs.chemrev.7b00183"
+        "url": "https://doi.org/10.1021/acs.chemrev.7b00183",
+        "section": "Start here"
       },
       {
         "title": "How to approach flow chemistry (Guidi 2020)",
-        "url": "https://doi.org/10.1039/C9CS00832B"
+        "url": "https://doi.org/10.1039/C9CS00832B",
+        "section": "Papers and reviews"
       },
       {
         "title": "Using gases such as H2 and CO2 in flow (Mallia 2016)",
-        "url": "https://doi.org/10.1021/acs.oprd.5b00222"
+        "url": "https://doi.org/10.1021/acs.oprd.5b00222",
+        "section": "Papers and reviews"
       }
     ]
   },
@@ -579,27 +688,33 @@
     "items": [
       {
         "title": "The Organometallic HyperTextBook",
-        "url": "https://www.ilpi.com/organomet/"
+        "url": "https://www.ilpi.com/organomet/",
+        "section": "Start here"
       },
       {
         "title": "LibreTexts: Organometallic chemistry",
-        "url": "https://chem.libretexts.org/Bookshelves/Inorganic_Chemistry/Organometallic_Chemistry_(Evans)"
+        "url": "https://chem.libretexts.org/Bookshelves/Inorganic_Chemistry/Organometallic_Chemistry_(Evans)",
+        "section": "Start here"
       },
       {
         "title": "Organic Chemistry Portal: named reactions",
-        "url": "https://www.organic-chemistry.org/namedreactions/"
+        "url": "https://www.organic-chemistry.org/namedreactions/",
+        "section": "Tables and tools"
       },
       {
         "title": "SynArchive",
-        "url": "https://www.synarchive.com/"
+        "url": "https://www.synarchive.com/",
+        "section": "Tables and tools"
       },
       {
         "title": "Whitesides' group: writing a paper",
-        "url": "https://doi.org/10.1002/adma.200400767"
+        "url": "https://doi.org/10.1002/adma.200400767",
+        "section": "Papers and reviews"
       },
       {
         "title": "ACS guide to scholarly communication",
-        "url": "https://pubs.acs.org/doi/book/10.1021/acsguide"
+        "url": "https://pubs.acs.org/doi/book/10.1021/acsguide",
+        "section": "Start here"
       }
     ]
   }
