@@ -233,6 +233,7 @@ content:
         fields:
           - { name: title, label: Title, type: string, required: true }
           - { name: url, label: Web address, type: string, required: true, description: 'Full address, starting with https://. Link to papers and official pages; do not upload copies of them.' }
+          - { name: popular, label: Most used, type: boolean, description: 'Tick to show this link in the quick row at the top of the Resources page (8 at most).' }
 
   - name: lab
     label: Join, instruments and funding

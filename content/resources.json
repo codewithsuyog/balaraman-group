@@ -7,7 +7,8 @@
     "items": [
       {
         "title": "NMR shifts of trace impurities in organometallic solvents (Fulmer 2010)",
-        "url": "https://doi.org/10.1021/om100106e"
+        "url": "https://doi.org/10.1021/om100106e",
+        "popular": true
       },
       {
         "title": "NMR shifts of trace impurities, industrial solvents (Babij 2016)",
@@ -135,7 +136,8 @@
       },
       {
         "title": "TLC stains and dips",
-        "url": "https://www.chem.rochester.edu/notvoodoo/pages/magic_formulas.php?page=tlc_stains"
+        "url": "https://www.chem.rochester.edu/notvoodoo/pages/magic_formulas.php?page=tlc_stains",
+        "popular": true
       },
       {
         "title": "Troubleshooting TLC",
@@ -275,7 +277,12 @@
       },
       {
         "title": "An illustrated guide to Schlenk line techniques (Borys 2023)",
-        "url": "https://doi.org/10.1021/acs.organomet.2c00535"
+        "url": "https://doi.org/10.1021/acs.organomet.2c00535",
+        "popular": true
+      },
+      {
+        "title": "Tips and tricks for the lab: air-sensitive techniques, part 2 (ChemistryViews)",
+        "url": "https://www.chemistryviews.org/details/education/4308331/Tips_and_Tricks_for_the_Lab_Air-Sensitive_Techniques_2/"
       },
       {
         "title": "Setting up a vacuum apparatus and trap",
@@ -519,7 +526,8 @@
     "items": [
       {
         "title": "Bordwell and Evans pKa tables",
-        "url": "https://organicchemistrydata.org/hansreich/resources/pka/"
+        "url": "https://organicchemistrydata.org/hansreich/resources/pka/",
+        "popular": true
       },
       {
         "title": "Hammett substituent constants (Hansch 1991)",
@@ -527,11 +535,13 @@
       },
       {
         "title": "ACS Division of Organic Chemistry data collection",
-        "url": "https://organicchemistrydata.org/"
+        "url": "https://organicchemistrydata.org/",
+        "popular": true
       },
       {
         "title": "Cooling bath temperatures",
-        "url": "https://en.wikipedia.org/wiki/List_of_cooling_baths"
+        "url": "https://en.wikipedia.org/wiki/List_of_cooling_baths",
+        "popular": true
       }
     ]
   },

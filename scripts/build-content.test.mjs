@@ -59,6 +59,7 @@ const mistakes = {
   'commas in citations': [(s) => s('content/pi.json', { jobTitle: 'P', department: 'C', citations: '10,500', hIndex: 50 }), /plain number without commas/],
   'bad news date': [(s) => s('content/news/n.json', { date: 'October', type: 'News', title: 'T', text: 'X' }), /year and month/],
   'broken link': [(s) => s('content/resources.json', [{ id: 'a', title: 'NMR', items: [{ title: 'X', url: 'www.x.com' }] }]), /not a full web address/],
+  'too many links ticked Most used': [(s) => s('content/resources.json', [{ id: 'a', category: 'Analysis', title: 'NMR', items: Array.from({ length: 9 }, (_, i) => ({ title: `L${i}`, url: `https://x.com/${i}`, popular: true })) }]), /9 links are ticked "Most used"/],
 };
 for (const [name, [change, message]] of Object.entries(mistakes)) {
   test(`stops on: ${name}`, async () => {
